@@ -6,6 +6,7 @@ import { useIsMobile } from "@/lib/hooks/use-media-query";
 import { cn } from "@/lib/formatting/utils";
 import type { Day } from "@/features/week/days/DayEditor";
 import { SlotCard } from "@/features/week/slots/SlotCard";
+import { useCarrying } from "@/features/week/slots/use-slot-move";
 
 /** Day header. Today's number is inked in; `month` names the month beside it. */
 function DayLabel({ date, month, className }: { date: string; month?: boolean; className?: string }) {
@@ -52,6 +53,9 @@ interface DayGridProps {
  */
 export function DayGrid({ slots, className }: DayGridProps) {
   const mobile = useIsMobile();
+  // while a meal is carried, every lunch shows too, so it can be dropped on either moment
+  const carrying = useCarrying();
+  const showsLunch = (day: Day) => carrying || hasLunch(day);
   const days: Day[] = [];
   for (let i = 0; i + 1 < slots.length; i += 2) days.push({ midi: slots[i]!, soir: slots[i + 1]! });
   const card = (day: Day, moment: Moment, variant: "row" | "cell", named?: boolean) => (
@@ -75,8 +79,8 @@ export function DayGrid({ slots, className }: DayGridProps) {
             >
               <DayLabel date={date} className="px-3 py-2.5" />
               <div className="min-w-0 divide-y-2 divide-foreground/10">
-                {hasLunch(day) && card(day, "midi", "row", true)}
-                {card(day, "soir", "row", hasLunch(day))}
+                {showsLunch(day) && card(day, "midi", "row", true)}
+                {card(day, "soir", "row", showsLunch(day))}
               </div>
             </section>
           );
@@ -86,11 +90,11 @@ export function DayGrid({ slots, className }: DayGridProps) {
   }
   const rows = Array.from({ length: Math.ceil(days.length / 7) }, (_, i) => days.slice(i * 7, i * 7 + 7));
   // the moment column only appears once there are two rows to tell apart; every row of days keeps the same columns
-  const labelled = days.some(hasLunch);
+  const labelled = days.some(showsLunch);
   return (
     <div className={cn("flex flex-col gap-5 [--slot-h:clamp(8.75rem,21dvh,12.5rem)]", className)}>
       {rows.map((row) => {
-        const moments = MOMENTS.filter((m) => m === "soir" || row.some(hasLunch));
+        const moments = MOMENTS.filter((m) => m === "soir" || row.some(showsLunch));
         return (
           <div
             key={dateOf(row[0]!)}
