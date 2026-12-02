@@ -1,9 +1,9 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { MOMENTS, byCourse } from "@shared/constants";
 import { daysFrom, mondayOf, today } from "@shared/dates";
-import type { DayPlan, SetSlotInput, Slot, SlotEntry, WeekPlan } from "@shared/schemas";
+import type { DayPlan, MoveSlotInput, SetSlotInput, Slot, SlotEntry, WeekPlan } from "@shared/schemas";
 import { db } from "../../db";
-import { meal, planEntry, planSlot, recipe } from "../../db/schema";
+import { leftover, meal, planEntry, planSlot, recipe } from "../../db/schema";
 import { AppError, notFound } from "../support/errors";
 import { getRecipes } from "../catalog/recipes";
 import { getSettings } from "../support/settings";
@@ -149,4 +149,26 @@ export function applySlot({ date, moment, servings, entries }: SetSlotInput): vo
 export function setSlot(input: SetSlotInput): WeekPlan {
   applySlot(input);
   return getWeek(input.date);
+}
+
+/**
+ * Swaps two slots: the meals of `from`, with their servings, shopping choices and portions to keep, go to `to`, and
+ * whatever `to` held goes to `from`. The leftovers a slot cooks follow it: they are now made on its new day.
+ */
+export function moveSlot({ from, to }: MoveSlotInput): void {
+  if (from.date === to.date && from.moment === to.moment) return;
+  db.transaction((tx) => {
+    const find = ({ date, moment }: MoveSlotInput["from"]) =>
+      tx.select({ id: planSlot.id }).from(planSlot).where(and(eq(planSlot.date, date), eq(planSlot.moment, moment))).get();
+    const source = find(from);
+    const target = find(to);
+    const place = (id: number, at: MoveSlotInput["to"]) => {
+      tx.update(planSlot).set(at).where(eq(planSlot.id, id)).run();
+      tx.update(leftover).set({ createdOn: at.date }).where(eq(leftover.slotId, id)).run();
+    };
+    // (date, moment) is unique: the target steps aside before the source takes its place
+    if (target) tx.update(planSlot).set({ date: "" }).where(eq(planSlot.id, target.id)).run();
+    if (source) place(source.id, to);
+    if (target) place(target.id, from);
+  });
 }

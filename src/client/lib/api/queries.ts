@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { MealListQuery, PreferenceInput, SetSlotInput, SettingsUpdate } from "@shared/schemas";
+import type { MealListQuery, MoveSlotInput, PreferenceInput, SetSlotInput, SettingsUpdate, Slot } from "@shared/schemas";
 import { api, unwrap } from "@/lib/api/api";
 import { invalidate, keys } from "@/lib/api/query";
 
@@ -56,5 +56,38 @@ export function useSetSlot() {
     scope: { id: "plan" },
     mutationFn: (json: SetSlotInput) => unwrap(api.plan.slot.$put({ json })),
     onSuccess: () => invalidate.plan(qc),
+  });
+}
+
+type SlotRef = MoveSlotInput["from"];
+const isAt = (slot: Slot, at: SlotRef) => slot.date === at.date && slot.moment === at.moment;
+type Pages = { pages: { slots: Slot[] }[] };
+
+/** Swaps two slots in a cached plan (a week, a run of days or the planning's pages), when both are in it. */
+function swapCached<T>(data: T, { from, to }: MoveSlotInput): T {
+  if (!data || typeof data !== "object") return data;
+  const paged = "pages" in data;
+  const pages = paged ? (data as Pages).pages : [data as unknown as { slots: Slot[] }];
+  const all = pages.flatMap((p) => p.slots ?? []);
+  const source = all.find((s) => isAt(s, from));
+  const target = all.find((s) => isAt(s, to));
+  if (!source || !target) return data;
+  const swap = (s: Slot): Slot =>
+    isAt(s, from) ? { ...target, date: s.date, moment: s.moment } : isAt(s, to) ? { ...source, date: s.date, moment: s.moment } : s;
+  const swapped = pages.map((p) => ({ ...p, slots: p.slots.map(swap) }));
+  return (paged ? { ...data, pages: swapped } : swapped[0]) as T;
+}
+
+/** Moves a slot's meals to another slot, swapping with what is there. The planning shows it at once. */
+export function useMoveSlot() {
+  const qc = useQueryClient();
+  return useMutation({
+    scope: { id: "plan" },
+    mutationFn: (json: MoveSlotInput) => unwrap(api.plan.move.$post({ json })),
+    onMutate: async (move) => {
+      await qc.cancelQueries({ queryKey: keys.plan.all });
+      qc.setQueriesData({ queryKey: keys.plan.all }, (data: unknown) => swapCached(data, move));
+    },
+    onSettled: () => invalidate.plan(qc),
   });
 }

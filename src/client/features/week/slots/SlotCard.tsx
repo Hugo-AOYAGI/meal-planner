@@ -8,6 +8,8 @@ import { cn } from "@/lib/formatting/utils";
 import { MealSheet } from "@/features/meals/panels/MealSheet";
 import { type Day, DayEditor, type DayEditorProps } from "@/features/week/days/DayEditor";
 import { SlotDice } from "@/features/week/dice/SlotDice";
+import { useMoveSlot } from "@/lib/api/queries";
+import { useSlotMove } from "@/features/week/slots/use-slot-move";
 
 interface SlotCardProps {
   /** the meal this card shows */
@@ -37,6 +39,9 @@ export function SlotCard({ slot, day, variant, named }: SlotCardProps) {
   // the recipe opened from the editor: shown in its own sheet once the editor has closed
   const [viewing, setViewing] = useState<Parameters<DayEditorProps["onView"]>[0] | null>(null);
   const filled = slot.entries.length > 0;
+  const move = useMoveSlot();
+  // a filled card is held, then dragged onto another day (swapping with what is there)
+  const drag = useSlotMove(slot, filled, (to) => move.mutate({ from: { date: slot.date, moment: slot.moment }, to }));
   const kept = slot.entries.reduce((sum, e) => sum + e.keep, 0);
   const label = `${MOMENT_LABELS[slot.moment]} ${slot.date}`;
   const momentLabel = row && named && <span className="micro-label">{MOMENT_LABELS[slot.moment]}</span>;
@@ -117,7 +122,15 @@ export function SlotCard({ slot, day, variant, named }: SlotCardProps) {
   );
 
   return (
-    <div className={cn("relative", variant === "cell" && "h-full")}>
+    <div
+      {...drag.props}
+      className={cn(
+        "relative select-none [-webkit-touch-callout:none]",
+        variant === "cell" && "h-full rounded-lg",
+        "data-[drop-over]:ring-2 data-[drop-over]:ring-brand data-[drop-over]:ring-inset data-[drop-over]:[&>button]:brightness-95",
+        drag.carrying && "opacity-40",
+      )}
+    >
       <Overlay open={open} onOpenChange={setOpen} trigger={trigger} title={fullDayLabel(slot.date)} className="w-80">
         <DayEditor
           day={day}
