@@ -27,6 +27,11 @@ export const setSlotInputSchema = z.object({
 });
 export type SetSlotInput = z.infer<typeof setSlotInputSchema>;
 
+const slotRefSchema = z.object({ date: dateSchema, moment: momentSchema });
+/** Moves a slot (its meals, servings and the leftovers it cooks) to another one; what was there takes its place. */
+export const moveSlotInputSchema = z.object({ from: slotRefSchema, to: slotRefSchema });
+export type MoveSlotInput = z.infer<typeof moveSlotInputSchema>;
+
 export const slotEntrySchema = z.object({
   id: idSchema,
   position: z.number().int(),
