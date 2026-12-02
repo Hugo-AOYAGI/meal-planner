@@ -181,5 +181,7 @@ export type LeftoverEat = z.infer<typeof leftoverEatSchema>;
 export const pushSubscriptionSchema = z.object({
   endpoint: z.string().url().max(1000),
   keys: z.object({ p256dh: z.string().min(1).max(200), auth: z.string().min(1).max(100) }),
+  /** the member this device plays as in the draw game */
+  player: z.string().min(1).max(40).nullable().optional(),
 });
 export type PushSubscriptionInput = z.infer<typeof pushSubscriptionSchema>;
