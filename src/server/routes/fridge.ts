@@ -3,7 +3,8 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { idSchema, leftoverEatSchema, leftoverInputSchema, leftoverUpdateSchema, pushSubscriptionSchema } from "@shared/schemas";
 import { addLeftover, eatLeftover, listFridge, updateLeftover } from "../services/fridge/leftovers";
-import { pushPublicKey, sendReminder, subscribe, unsubscribe } from "../services/fridge/reminders";
+import { sendReminder } from "../services/fridge/reminders";
+import { pushPublicKey, subscribe, unsubscribe } from "../services/push/send";
 
 const idParam = z.object({ id: z.coerce.number().pipe(idSchema) });
 
@@ -18,7 +19,7 @@ export const fridgeRoute = new Hono()
     c.json(eatLeftover(c.req.valid("param").id, c.req.valid("json"))),
   );
 
-/** Web Push for the leftover reminders: each device subscribes by itself. */
+/** Web Push (leftover reminders, draw game news): each device subscribes by itself, and says which member it plays as. */
 export const pushRoute = new Hono()
   .get("/key", (c) => c.json({ key: pushPublicKey() }))
   .post("/subscription", zValidator("json", pushSubscriptionSchema), (c) => {

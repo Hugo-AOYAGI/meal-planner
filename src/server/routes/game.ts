@@ -7,6 +7,7 @@ import { act, startGame } from "../services/game/rules";
 import { slotCards } from "../services/game/deal";
 import { currentGame } from "../services/game/store";
 import { viewFor } from "../services/game/view";
+import { notifyDraw, snapshot } from "../services/push/draw";
 
 /** The draw game: one at a time for the household, seen by each player through `viewFor`. */
 export const gameRoute = new Hono()
@@ -16,11 +17,16 @@ export const gameRoute = new Hono()
   })
   .post("/start", zValidator("json", gameStartSchema), (c) => {
     const input = c.req.valid("json");
-    return c.json(viewFor(startGame(input), input.player));
+    const before = snapshot(currentGame());
+    const game = startGame(input);
+    notifyDraw(before, game, input.player, "start");
+    return c.json(viewFor(game, input.player));
   })
   .post("/act", zValidator("json", gameActInputSchema), (c) => {
     const { player, action } = c.req.valid("json");
+    const before = snapshot(currentGame());
     const game = act(player, action);
+    notifyDraw(before, game, player, action.type);
     if (action.type === "validate") emitChanged(c.req.header("x-client-id")); // the plan changed
     return c.json(game ? viewFor(game, player) : null);
   })

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Member } from "@shared/schemas";
 import { useSettings } from "@/lib/api/queries";
+import { linkPushPlayer } from "@/lib/push";
 
 const KEY = "draw-player";
 
@@ -31,11 +32,16 @@ export function useIdentity() {
   const [id, setId] = useState(load);
   const members = declared ?? [];
   const me = members.find((m) => m.id === id) ?? null;
+  const ready = declared !== undefined;
+  // a subscribed device tells the server who it plays as: the draw news go to the others
+  useEffect(() => {
+    if (ready) void linkPushPlayer(me?.id ?? null);
+  }, [ready, me?.id]);
   const memberOf = (player: string): Member => members.find((m) => m.id === player) ?? { id: player, name: player, color: "sun" };
 
   return {
     /** settings are loaded: `me` can be trusted */
-    ready: declared !== undefined,
+    ready,
     members,
     me,
     memberOf,

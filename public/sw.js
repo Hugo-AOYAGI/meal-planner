@@ -74,17 +74,25 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Leftover reminders (see src/server/services/fridge/reminders.ts): `{ title, body, url }`
+// Leftover reminders and draw game news (see src/server/services/push/): `{ title, body, url, tag, skipIfVisible }`
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
   event.waitUntil(
-    self.registration.showNotification(data.title ?? "Restes", {
-      body: data.body ?? "",
-      icon: "/icon-192.png",
-      badge: "/badge-96.png", // the status bar icon: Android keeps only its shape (alpha), so a colour icon is a plain square
-      tag: "leftovers", // a new reminder replaces yesterday's
-      data: { url: data.url ?? "/" },
-    }),
+    (async () => {
+      if (data.skipIfVisible) {
+        // the app in front already shows the news live (Chrome only insists on a notification when it is not)
+        const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        if (windows.some((w) => w.visibilityState === "visible")) return;
+      }
+      await self.registration.showNotification(data.title ?? "Restes", {
+        body: data.body ?? "",
+        icon: "/icon-192.png",
+        badge: "/badge-96.png", // the status bar icon: Android keeps only its shape (alpha), so a colour icon is a plain square
+        tag: data.tag ?? "leftovers", // a new one replaces the last of its kind
+        renotify: data.tag === "draw", // each move of the game buzzes again
+        data: { url: data.url ?? "/" },
+      });
+    })(),
   );
 });
 

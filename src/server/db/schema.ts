@@ -132,11 +132,13 @@ export const leftover = sqliteTable(
   (t) => [unique("leftover_slot_meal").on(t.slotId, t.mealId)],
 );
 
-/** A device that receives the leftover reminders (Web Push). */
+/** A device that receives the leftover reminders and the draw game news (Web Push). */
 export const pushSubscription = sqliteTable("push_subscription", {
   endpoint: text("endpoint").primaryKey(),
   p256dh: text("p256dh").notNull(),
   auth: text("auth").notNull(),
+  /** the member this device plays as in the draw game (`Member.id`): it is not told of its own moves */
+  player: text("player"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
