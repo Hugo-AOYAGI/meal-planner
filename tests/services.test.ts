@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { addDays, mondayOf, today } from "@shared/dates";
 import { applySuggestions, drawDays, drawWeek, redrawSlot, suggestMeals } from "@server/services/planning/draw";
-import { createIngredient, deleteIngredient, getIngredient } from "@server/services/catalog/ingredients";
+import { createIngredient, deleteIngredient, getIngredient, searchIngredients } from "@server/services/catalog/ingredients";
 import { createMeal, getMeal, listMeals } from "@server/services/catalog/meals";
 import { addPreference, listPreferences, removePreference } from "@server/services/catalog/preferences";
 import { getDays, getWeek, setSlot } from "@server/services/planning/plan";
@@ -205,4 +205,10 @@ test("an ingredient is deleted unless a recipe still uses it", () => {
   deleteIngredient(sel.id);
   expect(() => getIngredient(sel.id)).toThrow();
   expect(() => deleteIngredient(sel.id)).toThrow();
+});
+
+test("ingredient search folds ligatures, capital ones included", () => {
+  createIngredient({ name: "Œufs de caille", aisle: "cremerie", kcal: 1, protein: 1, carbs: 1, fat: 1, fibre: 1, ciqualCode: null, source: "manual" });
+  expect(searchIngredients({ q: "oeufs de caille", limit: 5 }).map((i) => i.name)).toEqual(["Œufs de caille"]);
+  expect(searchIngredients({ q: "œuf de caille", limit: 5 }).map((i) => i.name)).toEqual(["Œufs de caille"]);
 });
