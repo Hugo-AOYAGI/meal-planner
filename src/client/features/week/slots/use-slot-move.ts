@@ -1,5 +1,6 @@
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { MoveSlotInput } from "@shared/schemas";
 
 type SlotRef = MoveSlotInput["to"];
@@ -21,6 +22,31 @@ const parseKey = (key: string): SlotRef => {
   return { date: date!, moment: moment as SlotRef["moment"] };
 };
 
+// whether a meal is being carried, anywhere: the planning then opens every lunch and dinner to drop it on
+let anyCarried = false;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+/** True while a meal is carried: every day shows both its lunch and its dinner. */
+export const useCarrying = () => useSyncExternalStore(subscribe, () => anyCarried);
+
+/**
+ * Opens or closes the planning's extra slots, keeping the day `date` where it is on screen: the rows that appear or
+ * go above it would otherwise push it away from the finger.
+ */
+function revealSlots(carried: boolean, date: string, scroller: Element | null) {
+  const anchor = document.querySelector(`[data-date="${date}"]`);
+  const before = anchor?.getBoundingClientRect().top;
+  flushSync(() => {
+    anyCarried = carried;
+    listeners.forEach((listener) => listener());
+  });
+  const after = anchor?.getBoundingClientRect().top;
+  if (scroller && before !== undefined && after !== undefined) scroller.scrollBy(0, after - before);
+}
+
 /**
  * Long press on a card, then drag: a copy of the card follows the finger, and letting go over another card
  * (`DROP_ATTRIBUTE`) calls `onDrop` with it. Releasing elsewhere, or without moving, puts it back.
@@ -41,6 +67,7 @@ export function useSlotMove(from: SlotRef, enabled: boolean, onDrop: (to: SlotRe
     let ghost: HTMLElement | null = null;
     let over: HTMLElement | null = null;
     let frame = 0;
+    let droppedOn: SlotRef | null = null;
 
     const targetAt = () => {
       const el = document.elementFromPoint(point.x, point.y)?.closest<HTMLElement>(`[${DROP_ATTRIBUTE}]`) ?? null;
@@ -95,6 +122,7 @@ export function useSlotMove(from: SlotRef, enabled: boolean, onDrop: (to: SlotRe
       follow();
       navigator.vibrate?.(15);
       setCarrying(true);
+      revealSlots(true, from.date, scroller);
       frame = requestAnimationFrame(autoScroll);
     };
     const timer = window.setTimeout(lift, HOLD_MS);
@@ -119,15 +147,18 @@ export function useSlotMove(from: SlotRef, enabled: boolean, onDrop: (to: SlotRe
     const onUp = () => {
       const target = ghost && over;
       const lifted = Boolean(ghost);
+      const to = target ? parseKey(target.getAttribute(DROP_ATTRIBUTE)!) : null;
+      if (to) onDrop(to);
+      droppedOn = to;
       end();
       if (lifted) {
         window.addEventListener("click", swallowClick, { capture: true, once: true });
         window.setTimeout(() => window.removeEventListener("click", swallowClick, { capture: true }), 400);
       }
-      if (target) onDrop(parseKey(target.getAttribute(DROP_ATTRIBUTE)!));
     };
 
     function end() {
+      const lifted = Boolean(ghost);
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
       ghost?.remove();
@@ -138,6 +169,10 @@ export function useSlotMove(from: SlotRef, enabled: boolean, onDrop: (to: SlotRe
       document.removeEventListener("touchmove", holdScroll);
       stop.current = null;
       setCarrying(false);
+      // after a drop, the extra slots close once the planning shows the meal in its new place, not before
+      // (the day it landed on, or its own, stays in place on screen)
+      const close = () => revealSlots(false, droppedOn?.date ?? from.date, scroller);
+      if (lifted) window.setTimeout(close, droppedOn ? 80 : 0);
     }
 
     window.addEventListener("pointermove", onMove);

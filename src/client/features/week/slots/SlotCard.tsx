@@ -113,10 +113,11 @@ export function SlotCard({ slot, day, variant, named }: SlotCardProps) {
         focus,
         "text-dim hover:text-foreground",
         row
-          ? cn(rowBase, "items-center justify-between text-[15px] font-bold")
+          ? cn(rowBase, "flex-col justify-center text-[15px] font-bold")
           : cn(cellBase, "items-center justify-center bg-subtle hover:bg-active active:bg-active"),
       )}
     >
+      {momentLabel}
       {row && "Ajouter un repas"}
     </button>
   );

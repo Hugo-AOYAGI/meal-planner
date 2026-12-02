@@ -84,8 +84,9 @@ export function useMoveSlot() {
   return useMutation({
     scope: { id: "plan" },
     mutationFn: (json: MoveSlotInput) => unwrap(api.plan.move.$post({ json })),
-    onMutate: async (move) => {
-      await qc.cancelQueries({ queryKey: keys.plan.all });
+    // at once, without waiting: the carried meal lands before the planning's extra slots close (see useSlotMove)
+    onMutate: (move) => {
+      void qc.cancelQueries({ queryKey: keys.plan.all }, { revert: false });
       qc.setQueriesData({ queryKey: keys.plan.all }, (data: unknown) => swapCached(data, move));
     },
     onSettled: () => invalidate.plan(qc),
