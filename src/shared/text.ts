@@ -3,8 +3,8 @@ export function normalize(s: string): string {
   return s
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
+    .toLowerCase()
     .replace(/œ/g, "oe")
     .replace(/æ/g, "ae")
-    .toLowerCase()
     .trim();
 }
