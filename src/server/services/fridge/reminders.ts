@@ -1,4 +1,5 @@
 import type { Leftover } from "@shared/schemas";
+import { everyDayAt } from "../push/schedule";
 import { sendPush } from "../push/send";
 import { listFridge } from "./leftovers";
 
@@ -25,13 +26,4 @@ export async function sendReminder(): Promise<number> {
 }
 
 /** Sends the leftover reminder every day at 17:00 (local time), in-process. */
-export function scheduleReminders(): void {
-  const next = new Date();
-  next.setHours(REMIND_HOUR, 0, 0, 0);
-  if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 1);
-  setTimeout(() => {
-    sendReminder()
-      .catch((e) => console.error("reminder failed", e))
-      .finally(scheduleReminders);
-  }, next.getTime() - Date.now()).unref();
-}
+export const scheduleReminders = () => everyDayAt(REMIND_HOUR, sendReminder, "leftover reminder");
