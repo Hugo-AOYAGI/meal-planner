@@ -1,0 +1,1 @@
+ALTER TABLE `plan_slot` ADD `remind` integer DEFAULT false NOT NULL;

@@ -89,6 +89,8 @@ export const planSlot = sqliteTable(
     date: text("date").notNull(),
     moment: text("moment").$type<Moment>().notNull(),
     servings: integer("servings").notNull(),
+    /** a push to the household's devices on the day, at 11:00 for lunch and 18:00 for dinner (see `meal-reminders`) */
+    remind: integer("remind", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [unique("plan_slot_date_moment").on(t.date, t.moment)],
 );

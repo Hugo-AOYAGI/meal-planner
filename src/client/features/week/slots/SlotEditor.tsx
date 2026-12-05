@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/actions/select";
 import { useSetSlot } from "@/lib/api/queries";
 import { LeftoverPicker } from "@/features/week/fridge/LeftoverPicker";
+import { RemindToggle } from "./RemindToggle";
 
 /** Brings the picker into view when it opens at the bottom of a popover or sheet that scrolls. */
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
@@ -170,6 +171,7 @@ export function SlotEditor({ slot, onClose, onView }: SlotEditorProps) {
           }}
         />
         <span className="micro-label">personnes</span>
+        <RemindToggle slot={slot} />
       </div>
     </div>
   );

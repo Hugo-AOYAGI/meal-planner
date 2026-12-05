@@ -71,6 +71,7 @@ export function getDays(from: string, days: number): DayPlan {
         moment,
         servings: row?.servings ?? defaultServings,
         entries,
+        remind: entries.length > 0 && (row?.remind ?? false),
         kcalPerPerson: withKcal.length ? withKcal.reduce((s, e) => s + e.kcalPerPerson!, 0) : null,
       };
     }),
@@ -101,7 +102,7 @@ export function getDays(from: string, days: number): DayPlan {
 }
 
 /** Writes a slot without building the week view (used by the draw). */
-export function applySlot({ date, moment, servings, entries }: SetSlotInput): void {
+export function applySlot({ date, moment, servings, entries, remind }: SetSlotInput): void {
   const resolved = entries?.map((e, position) => {
     const m = db.select({ id: meal.id, lastKeep: meal.lastKeep }).from(meal).where(eq(meal.id, e.mealId)).get();
     if (!m) throw notFound("Repas", e.mealId);
@@ -114,10 +115,16 @@ export function applySlot({ date, moment, servings, entries }: SetSlotInput): vo
     const existing = tx.select().from(planSlot).where(and(eq(planSlot.date, date), eq(planSlot.moment, moment))).get();
     let slotId = existing?.id;
     if (!existing) {
-      slotId = tx.insert(planSlot).values({ date, moment, servings: servings ?? getSettings().householdSize }).returning({ id: planSlot.id }).get().id;
-    } else if (servings !== undefined) {
-      tx.update(planSlot).set({ servings }).where(eq(planSlot.id, existing.id)).run();
+      slotId = tx
+        .insert(planSlot)
+        .values({ date, moment, servings: servings ?? getSettings().householdSize, remind: remind ?? false })
+        .returning({ id: planSlot.id })
+        .get().id;
+    } else if (servings !== undefined || remind !== undefined) {
+      tx.update(planSlot).set({ servings, remind }).where(eq(planSlot.id, existing.id)).run();
     }
+    // an emptied slot has nothing to remind of: a meal planned there later starts without a reminder
+    if (resolved && !resolved.length && remind === undefined) tx.update(planSlot).set({ remind: false }).where(eq(planSlot.id, slotId!)).run();
     if (resolved) {
       // entries are rewritten: a meal that stays in the slot keeps its shopping choice, its portions to keep and the
       // leftover it eats from; a new one starts out of the list (put in by hand, see `setShoppingExclusion`) and keeps

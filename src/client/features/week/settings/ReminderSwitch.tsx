@@ -6,7 +6,7 @@ import { currentSubscription, disablePush, enablePush, pushSupported } from "@/l
 import { useIdentity } from "../draw/game/use-identity";
 
 /**
- * This device's notifications, each device opting in: the leftover reminder (one a day at 17:00 when a leftover
+ * This device's notifications, each device opting in: the reminders of planned meals (the bell of a slot), the leftover reminder (one a day at 17:00 when a leftover
  * waits for 2 days or more) and the draw game news (a game started, a player who joined, made their picks, validated).
  */
 export function ReminderSwitch() {
@@ -27,7 +27,7 @@ export function ReminderSwitch() {
   };
   return (
     <Label className="flex min-h-8 items-center justify-between gap-2 border-t border-border pt-3 text-xs font-normal max-md:min-h-11 max-md:text-sm">
-      Notifications sur cet appareil (restes, tirage)
+      Notifications sur cet appareil (repas, restes, tirage)
       <Switch checked={on ?? false} disabled={on === null || busy} onCheckedChange={toggle} />
     </Label>
   );

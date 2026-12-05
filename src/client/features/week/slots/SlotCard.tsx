@@ -1,7 +1,7 @@
-import { Dices } from "lucide-react";
+import { Bell, Dices } from "lucide-react";
 import { useState } from "react";
 import type { Slot } from "@shared/schemas";
-import { COURSE_LABELS, MOMENT_LABELS, courseOf } from "@shared/constants";
+import { COURSE_LABELS, MOMENT_LABELS, REMIND_HOURS, courseOf } from "@shared/constants";
 import { Overlay } from "@/components/overlays/Overlay";
 import { formatNumber, fullDayLabel } from "@/lib/formatting/format";
 import { cn } from "@/lib/formatting/utils";
@@ -99,9 +99,17 @@ export function SlotCard({ slot, day, variant, named }: SlotCardProps) {
         )}
         {side("dessert")}
       </span>
-      {(slot.kcalPerPerson !== null || kept > 0) && (
-        <span className={cn("text-xs text-dim tabular-nums", row ? "mt-0.5" : "absolute right-9 bottom-3 left-3 truncate font-bold")}>
-          {[slot.kcalPerPerson !== null && `${formatNumber(slot.kcalPerPerson)} kcal`, kept > 0 && `+${kept} à garder`].filter(Boolean).join(" · ")}
+      {(slot.kcalPerPerson !== null || kept > 0 || slot.remind) && (
+        <span
+          className={cn(
+            "flex items-center gap-1 text-xs text-dim tabular-nums",
+            row ? "mt-0.5" : "absolute right-9 bottom-3 left-3 font-bold",
+          )}
+        >
+          {slot.remind && <Bell aria-label={`Notification à ${REMIND_HOURS[slot.moment]} h`} className="size-3 shrink-0" />}
+          <span className="truncate">
+            {[slot.kcalPerPerson !== null && `${formatNumber(slot.kcalPerPerson)} kcal`, kept > 0 && `+${kept} à garder`].filter(Boolean).join(" · ")}
+          </span>
         </span>
       )}
     </button>

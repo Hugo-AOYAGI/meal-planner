@@ -38,6 +38,8 @@ export const ASSISTANT_LABELS: Record<Assistant, { name: string; model: string }
 export const MOMENTS = ["midi", "soir"] as const;
 export type Moment = (typeof MOMENTS)[number];
 export const MOMENT_LABELS: Record<Moment, string> = { midi: "Midi", soir: "Soir" };
+/** The local hour a planned meal asking for a reminder is told of, on its day. */
+export const REMIND_HOURS: Record<Moment, number> = { midi: 11, soir: 18 };
 
 /** Fixed aisle list; the array order is the display order of the shopping list. */
 export const AISLES = [

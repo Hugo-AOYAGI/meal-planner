@@ -24,6 +24,8 @@ export const setSlotInputSchema = z.object({
   moment: momentSchema,
   servings: z.number().int().positive().max(50).optional(),
   entries: z.array(slotEntryInputSchema).optional(),
+  /** a notification on the day (11:00 for lunch, 18:00 for dinner); omitted = keep. Cleared with the slot's last meal. */
+  remind: z.boolean().optional(),
 });
 export type SetSlotInput = z.infer<typeof setSlotInputSchema>;
 
@@ -58,6 +60,8 @@ export const slotSchema = z.object({
   moment: momentSchema,
   servings: z.number().int(),
   entries: z.array(slotEntrySchema),
+  /** a notification is sent on the day: 11:00 for lunch, 18:00 for dinner */
+  remind: z.boolean(),
   /** sum of the entries' kcal per person; null when no entry has a value */
   kcalPerPerson: z.number().nullable(),
 });
