@@ -1,7 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
-import { idSchema, leftoverEatSchema, leftoverInputSchema, leftoverUpdateSchema, pushSubscriptionSchema } from "@shared/schemas";
+import { fridgeQuerySchema, idSchema, leftoverEatSchema, leftoverInputSchema, leftoverUpdateSchema, pushSubscriptionSchema } from "@shared/schemas";
 import { addLeftover, eatLeftover, listFridge, updateLeftover } from "../services/fridge/leftovers";
 import { sendReminder } from "../services/fridge/reminders";
 import { pushPublicKey, subscribe, unsubscribe } from "../services/push/send";
@@ -10,7 +10,7 @@ const idParam = z.object({ id: z.coerce.number().pipe(idSchema) });
 
 /** The fridge: leftovers kept from planned meals or added by hand. Each write answers with the fridge. */
 export const fridgeRoute = new Hono()
-  .get("/", (c) => c.json(listFridge()))
+  .get("/", zValidator("query", fridgeQuerySchema), (c) => c.json(listFridge(c.req.valid("query").on)))
   .post("/", zValidator("json", leftoverInputSchema), (c) => c.json(addLeftover(c.req.valid("json"))))
   .patch("/:id", zValidator("param", idParam), zValidator("json", leftoverUpdateSchema), (c) =>
     c.json(updateLeftover(c.req.valid("param").id, c.req.valid("json"))),

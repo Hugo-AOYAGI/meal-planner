@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { idSchema, leftoverEatSchema, leftoverInputSchema, leftoverUpdateSchema } from "@shared/schemas";
+import { fridgeQuerySchema, idSchema, leftoverEatSchema, leftoverInputSchema, leftoverUpdateSchema } from "@shared/schemas";
 import { addLeftover, eatLeftover, listFridge, updateLeftover } from "../../services/fridge/leftovers";
 import { define } from "./define";
 
 export const fridgeTools = [
   define(
     "list_fridge",
-    "Les restes au frigo, du plus ancien au plus récent : nom, jour où ils ont été cuisinés (createdOn), âge en jours, parts restantes. À regarder en premier quand on demande quoi manger.",
-    z.object({}),
-    () => listFridge(),
+    "Les restes au frigo, du plus ancien au plus récent : nom, jour où ils ont été cuisinés (createdOn), âge en jours, parts restantes. À regarder en premier quand on demande quoi manger. on (YYYY-MM-DD, aujourd'hui par défaut) : le frigo tel qu'il sera ce jour-là, y compris les parts gardées des repas planifiés d'ici là.",
+    fridgeQuerySchema,
+    ({ on }) => listFridge(on),
   ),
   define(
     "add_leftover",

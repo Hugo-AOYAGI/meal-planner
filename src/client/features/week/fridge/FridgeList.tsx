@@ -8,7 +8,7 @@ import { LeftoverActions } from "./LeftoverActions";
 import { nextMoment, useEatLeftover, useFridge } from "./use-fridge";
 
 /** From this age (days) a cooked dish is better eaten soon: the row shows a warning. */
-const WARN_AFTER_DAYS = 3;
+export const WARN_AFTER_DAYS = 3;
 
 export const portionsLabel = (n: number) => `${n} part${n > 1 ? "s" : ""}`;
 const ageLabel = (age: number) => (age === 0 ? "auj." : `${age} j`);
