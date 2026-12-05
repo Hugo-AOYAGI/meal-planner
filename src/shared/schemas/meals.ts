@@ -177,6 +177,9 @@ export type LeftoverUpdate = z.infer<typeof leftoverUpdateSchema>;
 export const leftoverEatSchema = z.object({ date: dateSchema, moment: momentSchema });
 export type LeftoverEat = z.infer<typeof leftoverEatSchema>;
 
+/** The fridge as it will be on `on` (default today): what is cooked by then and not finished. */
+export const fridgeQuerySchema = z.object({ on: dateSchema.optional() });
+
 /** A browser's Web Push subscription (`PushSubscription.toJSON()`). */
 export const pushSubscriptionSchema = z.object({
   endpoint: z.string().url().max(1000),

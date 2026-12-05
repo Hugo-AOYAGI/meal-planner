@@ -83,3 +83,23 @@ test("leftovers added by hand, corrected, finished; the reminder names those 2 d
   updateLeftover(pizza.id, { done: "thrown" });
   expect(inFridge("Pizza frigo")).toBeUndefined();
 });
+
+test("a leftover can be planned on a later day: the fridge of that day shows it, not before it is cooked", () => {
+  const { meal } = cooked("Lasagnes frigo");
+  const cook = addDays(today(), 2);
+  const later = addDays(today(), 4);
+  setSlot({ date: cook, moment: "soir", servings: 2, entries: [{ mealId: meal.id, keep: 4 }] });
+  expect(inFridge("Lasagnes frigo")).toBeUndefined();
+  const l = listFridge(later).find((x) => x.name === "Lasagnes frigo")!;
+  expect(l.remaining).toBe(4);
+
+  expect(() => eatLeftover(l.id, { date: addDays(today(), 1), moment: "soir" })).toThrow();
+  const lunch = () => getDays(later, 1).slots.find((s) => s.moment === "midi")!.entries;
+  const before = lunch().map(({ mealId, recipeId }) => ({ mealId, recipeId }));
+  eatLeftover(l.id, { date: later, moment: "midi" });
+  expect(listFridge(later).find((x) => x.name === "Lasagnes frigo")?.remaining).toBe(2);
+  expect(lunch().find((e) => e.mealId === meal.id)).toMatchObject({ leftoverId: l.id });
+
+  setSlot({ date: later, moment: "midi", entries: before });
+  setSlot({ date: cook, moment: "soir", entries: [] });
+});

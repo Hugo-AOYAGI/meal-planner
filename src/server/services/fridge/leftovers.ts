@@ -74,9 +74,12 @@ function getOne(id: number) {
 
 const strip = ({ portions: _p, eaten: _e, ...l }: ReturnType<typeof getOne>): Leftover => l;
 
-/** What is in the fridge today: leftovers cooked by today, not declared done, with portions left; oldest first. */
-export function listFridge(): Leftover[] {
-  return rows(and(isNull(leftover.doneOn), lte(leftover.createdOn, today())))
+/**
+ * What is in the fridge on `on` (today by default): leftovers cooked by then, not declared done, with portions left
+ * (what the plan already eats, at any date, is taken off); oldest first.
+ */
+export function listFridge(on: string = today()): Leftover[] {
+  return rows(and(isNull(leftover.doneOn), lte(leftover.createdOn, on)))
     .filter((l) => l.remaining > 0)
     .map(strip);
 }
@@ -105,6 +108,7 @@ export function updateLeftover(id: number, { remaining, done }: LeftoverUpdate):
 export function eatLeftover(id: number, { date, moment }: LeftoverEat): Leftover[] {
   const l = getOne(id);
   if (l.remaining <= 0) throw new AppError(`Il ne reste plus de ${l.name}`);
+  if (date < l.createdOn) throw new AppError(`${l.name} n'est pas encore cuisiné ce jour-là`);
   if (l.mealId === null) return updateLeftover(id, { remaining: Math.max(0, l.remaining - getSettings().householdSize) });
 
   const source = db

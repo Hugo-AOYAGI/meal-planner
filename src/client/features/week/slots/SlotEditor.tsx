@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/actions/select";
 import { useSetSlot } from "@/lib/api/queries";
+import { LeftoverPicker } from "@/features/week/fridge/LeftoverPicker";
 
 /** Brings the picker into view when it opens at the bottom of a popover or sheet that scrolls. */
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
@@ -131,7 +132,13 @@ export function SlotEditor({ slot, onClose, onView }: SlotEditorProps) {
         ))}
       </ul>
       {adding ? (
-        <div ref={reveal}>
+        <div ref={reveal} className="flex flex-col gap-3">
+          <LeftoverPicker
+            date={slot.date}
+            moment={slot.moment}
+            exclude={slot.entries.flatMap((e) => (e.leftoverId ? [e.leftoverId] : []))}
+            onPlanned={() => setAdding(false)}
+          />
           <MealPicker
             onPick={(meal) => {
               save([...entries, { mealId: meal.id }]);

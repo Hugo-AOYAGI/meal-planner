@@ -33,6 +33,8 @@ export const keys = {
     days: (from: string, days: number | "scroll") => ["plan", "days", from, days] as const,
     /** the leftovers in the fridge: they follow the plan */
     fridge: ["plan", "fridge"] as const,
+    /** the fridge as it will be on a day, for planning a leftover there */
+    fridgeOn: (on: string) => ["plan", "fridge", on] as const,
   },
   shopping: {
     all: ["shopping"] as const,

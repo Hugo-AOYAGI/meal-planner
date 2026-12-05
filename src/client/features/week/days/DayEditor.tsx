@@ -8,6 +8,7 @@ import { useSetSlot } from "@/lib/api/queries";
 import { cn } from "@/lib/formatting/utils";
 import { SlotEditor } from "@/features/week/slots/SlotEditor";
 import { DiceFan } from "@/features/week/dice/DiceFan";
+import { LeftoverPicker } from "@/features/week/fridge/LeftoverPicker";
 import { Button } from "@/components/ui/actions/button";
 
 export type Day = Record<Moment, Slot>;
@@ -27,7 +28,7 @@ export interface DayEditorProps {
   onView: (view: { mealId: number; recipeId: number | null; servings: number }) => void;
 }
 
-/** What a day opens: choose lunch or dinner, then edit that meal, or fill it when it is still empty. */
+/** What a day opens: choose lunch or dinner, then edit that meal, or fill it when it is still empty (a leftover, a meal, the dice). */
 export function DayEditor({ day, moment, onMoment, onClose, onView }: DayEditorProps) {
   const setSlot = useSetSlot();
   // the dice's cards, shown in place for the empty meal they were asked for
@@ -66,6 +67,7 @@ export function DayEditor({ day, moment, onMoment, onClose, onView }: DayEditorP
         />
       ) : (
         <>
+          <LeftoverPicker key={`restes-${moment}`} date={slot.date} moment={moment} onPlanned={onClose} />
           <MealPicker
             key={moment}
             title={NEW_LABELS[moment]}
