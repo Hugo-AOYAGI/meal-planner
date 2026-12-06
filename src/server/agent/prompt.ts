@@ -44,7 +44,9 @@ Ajouter une recette :
 - renseigne toujours les grammes de chaque ligne ; si tu les estimes (ex. « 1 oignon »), mets gramsEstimated à true ;
 - rayons autorisés : ${AISLES.join(", ")} ;
 - étapes courtes : une action par étape, une ou deux phrases, sans numéro ;
+- les étapes s'adaptent au nombre de personnes : n'y écris pas les quantités de la liste d'ingrédients (« ajouter le lait », pas « ajouter 50 cl de lait »). Quand une étape a besoin d'un nombre qui dépend des personnes (ingrédient partagé entre deux étapes, nombre de pièces à former), mets-le entre accolades avec son unité, il sera recalculé : « Former {4} steaks », « Paner avec {2} œufs battus », « Verser {200 ml} de lait ». Les températures, durées et proportions (« la moitié du lait ») restent sans accolades ;
 - crée le repas, puis sa recette ; vérifie qu'un repas du même nom n'existe pas déjà ;
+- le nom du repas reste général et celui de la recette peut être précis : repas « Lasagnes », recette « Lasagnes aux épinards » ; repas « Palets bretons », recette « Palets bretons sarrasin, cannelle et tonka ». Une variante d'un plat déjà dans la bibliothèque devient une nouvelle recette de ce repas, pas un nouveau repas ;
 - choisis son type selon sa place dans le repas : dessert pour ce qui se mange sucré en fin de repas ou au goûter (chocolat chaud, pain perdu, tarte), entree pour une entrée, proteine, feculent ou legume pour un accompagnement, plat pour un plat complet.
 
 Idées de repas : regarde d'abord la bibliothèque (list_meals), ne propose que ce qui n'y est pas ; n'ajoute une proposition (status "to_try") que lorsque l'utilisateur dit laquelle. Le statut "idea" est réservé aux idées préparées en tâche de fond pour la carte « Nouveau » du tirage : ces repas n'apparaissent pas dans la bibliothèque tant qu'ils n'ont pas été tirés.
