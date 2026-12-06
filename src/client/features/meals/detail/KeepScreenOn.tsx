@@ -62,11 +62,11 @@ export function KeepScreenOn() {
       onClick={toggle}
       title={on ? "L'écran reste allumé" : "Garder l'écran allumé"}
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-sm border border-border px-2 text-xs font-bold outline-none focus-visible:bg-active max-md:h-11",
+        "inline-flex h-6 items-center gap-1 rounded-sm border border-border px-1.5 text-[11px] font-bold outline-none focus-visible:bg-active max-md:h-8",
         on ? "bg-foreground text-background" : "bg-surface text-muted-foreground hover:bg-subtle",
       )}
     >
-      <Sun className="size-3.5" />
+      <Sun className="size-3" />
       Écran allumé
     </button>
   );
