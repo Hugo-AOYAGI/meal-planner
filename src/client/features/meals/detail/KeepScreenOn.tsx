@@ -60,14 +60,14 @@ export function KeepScreenOn() {
       type="button"
       aria-pressed={on}
       onClick={toggle}
+      aria-label="Garder l'écran allumé"
       title={on ? "L'écran reste allumé" : "Garder l'écran allumé"}
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-sm border border-border px-1.5 text-[11px] font-bold outline-none focus-visible:bg-active max-md:h-8",
+        "inline-flex size-7 items-center justify-center rounded-sm border border-border outline-none focus-visible:bg-active max-md:size-11",
         on ? "bg-foreground text-background" : "bg-surface text-muted-foreground hover:bg-subtle",
       )}
     >
-      <Sun className="size-3" />
-      Écran allumé
+      <Sun className="size-3.5" />
     </button>
   );
 }
