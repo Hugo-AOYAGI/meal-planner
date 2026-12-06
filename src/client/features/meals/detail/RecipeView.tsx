@@ -6,6 +6,7 @@ import { ServingsStepper } from "@/components/controls/ServingsStepper";
 import { formatDuration, formatGrams, formatQuantity, isWeightUnit } from "@/lib/formatting/format";
 import { IngredientDialog } from "@/features/meals/ingredients/IngredientDialog";
 import { NutritionStrip } from "@/features/meals/detail/NutritionStrip";
+import { KeepScreenOn } from "@/features/meals/detail/KeepScreenOn";
 
 const host = (url: string) => {
   try {
@@ -29,6 +30,7 @@ export function RecipeView({ recipe, people }: { recipe: Recipe; people: number 
         {recipe.durationMin !== null && (
           <span className="text-sm font-bold text-dim">{formatDuration(recipe.durationMin)}</span>
         )}
+        <KeepScreenOn />
       </div>
       <NutritionStrip nutrition={recipe.nutrition} />
       {recipe.lines.length > 0 && (
