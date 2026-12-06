@@ -1,5 +1,6 @@
 import { Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { cn } from "@/lib/formatting/utils";
 
 const STORAGE_KEY = "keep-screen-on";
@@ -48,6 +49,7 @@ export function KeepScreenOn() {
 
   const toggle = () => {
     setOn(!on);
+    toast(on ? "L'écran peut à nouveau s'éteindre" : "L'écran restera allumé", { id: STORAGE_KEY, duration: 1500 });
     try {
       localStorage.setItem(STORAGE_KEY, on ? "0" : "1");
     } catch {
