@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import type { Ingredient, Recipe } from "@shared/schemas";
-import { scale } from "@shared/calc/scale";
+import { scale, scaleStep } from "@shared/calc/scale";
 import { ServingsStepper } from "@/components/controls/ServingsStepper";
 import { formatDuration, formatGrams, formatQuantity, isWeightUnit } from "@/lib/formatting/format";
 import { IngredientDialog } from "@/features/meals/ingredients/IngredientDialog";
@@ -75,7 +75,15 @@ export function RecipeView({ recipe, people }: { recipe: Recipe; people: number 
             {recipe.steps.map((step, i) => (
               <li key={i} className="grid grid-cols-[1.75rem_1fr] items-baseline">
                 <span className="display text-xl tabular-nums">{i + 1}</span>
-                <span>{step}</span>
+                <span>
+                  {scaleStep(step, recipe.servings, servings).map((part, j) =>
+                    typeof part === "string" ? part : (
+                      <strong key={j} className="tabular-nums">
+                        {formatQuantity(part.quantity, part.unit)}
+                      </strong>
+                    ),
+                  )}
+                </span>
               </li>
             ))}
           </ol>

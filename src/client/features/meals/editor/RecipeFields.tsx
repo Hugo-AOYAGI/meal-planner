@@ -62,7 +62,12 @@ export function RecipeFields({ draft, onChange }: { draft: RecipeDraft; onChange
         <Input type="url" placeholder="https://" value={draft.sourceUrl} onChange={(e) => onChange({ ...draft, sourceUrl: e.target.value })} />
       </LabeledField>
       <LabeledField label="Étapes">
-        <Textarea rows={5} value={draft.steps} onChange={(e) => onChange({ ...draft, steps: e.target.value })} />
+        <Textarea
+          rows={5}
+          placeholder="Une étape par ligne. {4} ou {200 g} s'adapte au nombre de personnes."
+          value={draft.steps}
+          onChange={(e) => onChange({ ...draft, steps: e.target.value })}
+        />
       </LabeledField>
       <div className="flex flex-col gap-2">
         <span className="micro-label">Ingrédients</span>

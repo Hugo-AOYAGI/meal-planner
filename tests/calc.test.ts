@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { recipeNutrition, type NutritionLine } from "@shared/calc/nutrition";
-import { scale } from "@shared/calc/scale";
+import { scale, scaleStep } from "@shared/calc/scale";
 import { aggregateShopping, boughtKey, type ShoppingSourceLine } from "@server/services/calc/shopping";
 import { createBalance } from "@server/services/calc/balance";
 import { drawMeals, weight, type DrawCandidate } from "@server/services/calc/draw";
@@ -9,6 +9,23 @@ describe("scale", () => {
   test("value x servings / base, null stays null", () => {
     expect(scale(200, 4, 6)).toBe(300);
     expect(scale(null, 4, 6)).toBeNull();
+  });
+});
+
+describe("scaleStep", () => {
+  test("numbers in braces scale, with their unit; the rest stays as written", () => {
+    expect(scaleStep("Former {4} steaks, cuire 3 minutes à 180 °C.", 4, 6)).toEqual([
+      "Former ",
+      { quantity: 6, unit: "" },
+      " steaks, cuire 3 minutes à 180 °C.",
+    ]);
+    expect(scaleStep("Ajouter {1,5 c. à soupe} puis {200 g}", 2, 1)).toEqual([
+      "Ajouter ",
+      { quantity: 0.75, unit: "c. à soupe" },
+      " puis ",
+      { quantity: 100, unit: "g" },
+    ]);
+    expect(scaleStep("Sans quantité", 4, 2)).toEqual(["Sans quantité"]);
   });
 });
 
