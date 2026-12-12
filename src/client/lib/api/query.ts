@@ -28,7 +28,6 @@ export const keys = {
   ciqual: { search: (q: string) => ["ciqual", q] as const },
   plan: {
     all: ["plan"] as const,
-    week: (week: string) => ["plan", week] as const,
     /** a run of days from `from`; `scroll` is the planning's endless list */
     days: (from: string, days: number | "scroll") => ["plan", "days", from, days] as const,
     /** the leftovers in the fridge: they follow the plan */

@@ -70,7 +70,7 @@ export function MealDetail({ id, recipeId: initialRecipeId = null, servings, onC
             title="Planifier"
             className="w-80"
             trigger={
-              <Button variant="outline" size="sm">
+              <Button size="sm">
                 <CalendarPlus />
                 Planifier
               </Button>

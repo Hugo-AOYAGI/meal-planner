@@ -18,8 +18,13 @@ export const useMeal = (id: number, { silent = false } = {}) =>
     ...(silent && { meta: { silent }, retry: false }),
   });
 
-export const useWeekPlan = (week: string) =>
-  useQuery({ queryKey: keys.plan.week(week), queryFn: () => unwrap(api.plan.$get({ query: { week } })) });
+/** `days` consecutive days of the plan from `from`. */
+export const usePlanDays = (from: string, days: number) =>
+  useQuery({
+    queryKey: keys.plan.days(from, days),
+    queryFn: () => unwrap(api.plan.days.$get({ query: { from, days: String(days) } })),
+    placeholderData: keepPreviousData,
+  });
 
 export const useSettings = () => useQuery({ queryKey: keys.settings, queryFn: () => unwrap(api.settings.$get()) });
 
