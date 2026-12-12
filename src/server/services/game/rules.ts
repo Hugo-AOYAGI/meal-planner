@@ -4,7 +4,7 @@ import type { Random } from "../calc/draw";
 import { AppError } from "../support/errors";
 import { getSettings } from "../support/settings";
 import { dealCards, handSize, slotKey, slotsFor } from "./deal";
-import { refuse, validate } from "./finish";
+import { changeStarter, placeStarters, refuse, validate } from "./finish";
 import { addToReserve, currentGame, setGame, type Game } from "./store";
 
 const mealIdsOf = (cards: GameCard[]) => cards.flatMap((c) => c.meals.map((m) => m.id));
@@ -53,7 +53,7 @@ export function startGame({ player, mode, options }: GameStart, random: Random =
   const game: Game = {
     id: crypto.randomUUID(), mode, options: full, players: [player], phase: "picking", round: 1,
     slots: slotsFor(mode, full), hand: [], picks: { [player]: [] }, ready: {}, answers: {}, matches: [], fresh: [],
-    revertible: null, refused: [], skipped: [], placement: {}, exhausted: false, touched: Date.now(), seq: 0, random,
+    revertible: null, refused: [], skipped: [], placement: {}, starters: {}, starterSkipped: [], exhausted: false, touched: Date.now(), seq: 0, random,
   };
   game.hand = deal(game, roundHand(game));
   game.exhausted = !game.hand.length;
@@ -84,6 +84,7 @@ function toPlacing(game: Game): void {
   if (overflow.length) addToReserve(overflow);
   game.matches = game.matches.slice(0, game.slots.length);
   game.placement = Object.fromEntries(game.matches.map((card, i) => [slotKey(game.slots[i]!), card.id]));
+  placeStarters(game);
   game.phase = "placing";
 }
 
@@ -231,6 +232,10 @@ export function act(player: string, action: GameAction): Game | null {
       else delete game.placement[a];
       break;
     }
+    case "starter":
+      expect(game, "placing");
+      changeStarter(game, action.card, action.change);
+      break;
     case "validate":
       expect(game, "placing");
       validate(game);

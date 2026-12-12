@@ -32,6 +32,10 @@ export interface Game {
   skipped: number[];
   /** placing: slot key -> card id */
   placement: Record<string, string>;
+  /** placing: the starter that goes with a card, by card id */
+  starters: Record<string, { id: number; name: string }>;
+  /** starters set aside with the 🎲 in this game, not drawn again until none is left */
+  starterSkipped: number[];
   exhausted: boolean;
   touched: number;
   seq: number;

@@ -51,7 +51,7 @@ test("a duo game deals a full hand, lets each pick past the slots, hides the oth
   act("b", { type: "swap", a: s1, b: s2 });
   act("a", { type: "validate" });
   const plan = getDays(game.options.from, 2).slots.filter((s) => s.moment === "soir");
-  expect(plan.map((s) => s.entries[0]!.mealId)).toEqual([game.hand[2]!.meals[0]!.id, game.hand[0]!.meals[0]!.id]);
+  expect(plan.map((s) => s.entries.find((e) => e.mealKind !== "entree")!.mealId)).toEqual([game.hand[2]!.meals[0]!.id, game.hand[0]!.meals[0]!.id]);
 });
 
 test("matches beyond the slots go to the reserve, which comes back in later hands", () => {

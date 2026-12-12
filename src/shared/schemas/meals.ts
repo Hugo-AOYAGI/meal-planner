@@ -124,11 +124,13 @@ export const settingsSchema = z.object({
   members: z.array(memberSchema).max(6),
   /** the quick draw only offers meals ready in this many minutes */
   quickMaxMinutes: z.number().int().min(5).max(120),
+  /** the draw adds at most this many starters over any 7 days; 0 = none */
+  startersPerWeek: z.number().int().min(0).max(7),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const settingsUpdateSchema = patchOf(settingsSchema);
 export type SettingsUpdate = z.infer<typeof settingsUpdateSchema>;
-export const DEFAULT_SETTINGS: Settings = { householdSize: 2, drawMoments: ["soir"], assistant: "claude", members: [], quickMaxMinutes: 25 };
+export const DEFAULT_SETTINGS: Settings = { householdSize: 2, drawMoments: ["soir"], assistant: "claude", members: [], quickMaxMinutes: 25, startersPerWeek: 2 };
 
 
 // ---------- household preferences ----------

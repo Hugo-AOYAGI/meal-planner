@@ -1,6 +1,6 @@
-import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, Dices, GripVertical, X } from "lucide-react";
 import { MOMENT_LABELS, type Moment } from "@shared/constants";
-import type { GameCard, GameView } from "@shared/schemas";
+import type { GameView } from "@shared/schemas";
 import { Button } from "@/components/ui/actions/button";
 import { fullDayLabel } from "@/lib/formatting/format";
 import { cn } from "@/lib/formatting/utils";
@@ -13,14 +13,30 @@ const slotKey = (slot: { date: string; moment: Moment }) => `${slot.date}/${slot
 const iconButton = "grid shrink-0 place-items-center focus-visible:outline-2 disabled:opacity-25";
 
 interface RowProps {
-  slot: { date: string; moment: Moment; card: GameCard };
+  slot: GameView["placement"][number];
   previous?: string;
   next?: string;
   onSwap: (a: string, b: string) => void;
+  onStarter: (change: "reroll" | "drop") => void;
   drag: ReturnType<ReturnType<typeof useSlotDrag>>;
 }
 
-function Row({ slot, previous, next, onSwap, drag }: RowProps) {
+/** The starter the draw added before a main, with a 🎲 for another one and a ✕ to go without. */
+function StarterLine({ name, onStarter }: { name: string; onStarter: RowProps["onStarter"] }) {
+  return (
+    <span className="-my-1 flex min-w-0 items-center text-xs font-bold text-dim">
+      <span className="min-w-0 truncate">+ {name}</span>
+      <button type="button" aria-label="Autre entrée" onClick={() => onStarter("reroll")} className={cn(iconButton, "size-9")}>
+        <Dices className="size-4" />
+      </button>
+      <button type="button" aria-label="Retirer l’entrée" onClick={() => onStarter("drop")} className={cn(iconButton, "-ml-1.5 size-9")}>
+        <X className="size-4" />
+      </button>
+    </span>
+  );
+}
+
+function Row({ slot, previous, next, onSwap, onStarter, drag }: RowProps) {
   const key = slotKey(slot);
   return (
     <div
@@ -32,6 +48,7 @@ function Row({ slot, previous, next, onSwap, drag }: RowProps) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm font-extrabold">{cardName(slot.card)}</span>
         <CardMeta card={slot.card} />
+        {slot.starter && <StarterLine name={slot.starter.name} onStarter={onStarter} />}
       </span>
       {/* arrows with a mouse, a handle to drag with a finger */}
       <div className="hidden flex-col md:flex">
@@ -67,7 +84,8 @@ export function PlacingScreen({ session, view }: { session: GameSession; view: G
   const empty = view.slots.length - view.placement.length;
 
   return (
-    <div className="flex flex-col gap-3">
+    // min-w-0: a grid item otherwise grows to its longest unbroken line instead of letting the starter name truncate
+    <div className="flex min-w-0 flex-col gap-3">
       {view.exhausted && (
         <p className="rounded-xl bg-subtle px-4 py-3 text-sm font-bold">
           La bibliothèque n’a plus rien à proposer : on garde ce qu’on a.
@@ -90,6 +108,7 @@ export function PlacingScreen({ session, view }: { session: GameSession; view: G
                         previous={order[at - 1]}
                         next={order[at + 1]}
                         onSwap={swap}
+                        onStarter={(change) => session.act({ type: "starter", card: slot.card.id, change })}
                         drag={drag(slotKey(slot))}
                       />
                     );

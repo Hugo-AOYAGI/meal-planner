@@ -23,7 +23,13 @@ export function weight(c: DrawCandidate, today: string): number {
   return Math.max(1, daysBetween(c.lastCooked, today));
 }
 
-function pick(pool: DrawCandidate[], today: string, random: Random, bias: (candidate: DrawCandidate) => number): DrawCandidate | undefined {
+/** One candidate of `pool`, drawn with odds proportional to `weight` times `bias`; undefined when the pool is empty. */
+export function pick<Candidate extends DrawCandidate>(
+  pool: Candidate[],
+  today: string,
+  random: Random,
+  bias: (candidate: Candidate) => number,
+): Candidate | undefined {
   if (!pool.length) return undefined;
   const weights = pool.map((c) => weight(c, today) * bias(c));
   let r = random() * weights.reduce((a, b) => a + b, 0);
