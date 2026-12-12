@@ -10,13 +10,14 @@ import { listRecipes } from "../catalog/recipes";
 import { AppError } from "../support/errors";
 import { getSettings } from "../support/settings";
 import { applySlot, getDays, getWeek } from "./plan";
+import { withStarters } from "./starters";
 
 const slotKey = (slot: { date: string; moment: Moment }) => `${slot.date}/${slot.moment}`;
 const entryRef = ({ mealId, recipeId }: { mealId: number; recipeId: number | null }) => ({ mealId, recipeId });
 
-/** What the draw knows of each meal's first recipe: protein and fibre per person (when countable) and duration. */
+/** What the draw knows of each meal's first recipe: protein, fibre and kcal per person (when countable) and duration. */
 export interface MealFacts {
-  nutrients?: Nutrients;
+  nutrients?: Nutrients & { kcal: number };
   durationMin: number | null;
 }
 
@@ -118,9 +119,13 @@ export function applySuggestions(suggestions: Suggestion[]): void {
 
 const drawInto = (input: SuggestionInput, random?: Random) => applySuggestions(suggestMeals(input, random));
 
-/** Fills the empty slots of the enabled moments over `days` days from `from`; filled slots and past days are left alone. */
+/**
+ * Fills the empty slots of the enabled moments over `days` days from `from`, adding the household's starters
+ * where the mains need them most; filled slots and past days are left alone.
+ */
 export function drawDays(from: string, days: number, random?: Random): DayPlan {
-  drawInto({ date: from, days, moments: getSettings().drawMoments, status: "all", replace: false }, random);
+  const suggestions = suggestMeals({ date: from, days, moments: getSettings().drawMoments, status: "all", replace: false }, random);
+  applySuggestions(withStarters(suggestions, random));
   return getDays(from, days);
 }
 

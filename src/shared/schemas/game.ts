@@ -70,7 +70,7 @@ export const gameViewSchema = z.object({
   /** ids of the matches made by the last reveal or catch-up, to celebrate them */
   fresh: z.array(z.string()),
   /** placing: which match goes in which slot */
-  placement: z.array(slotRefSchema.extend({ card: gameCardSchema })),
+  placement: z.array(slotRefSchema.extend({ card: gameCardSchema, starter: z.object({ id: idSchema, name: z.string() }).nullable() })),
   /** the library had nothing more to deal */
   exhausted: z.boolean(),
 });
@@ -95,6 +95,8 @@ export const gameActionSchema = z.discriminatedUnion("type", [
   /** stop dealing mini-hands and place what matched */
   z.object({ type: z.literal("finish") }),
   z.object({ type: z.literal("swap"), a: z.string(), b: z.string() }),
+  /** placing: another starter for this card's slot, or none */
+  z.object({ type: z.literal("starter"), card: z.string(), change: z.enum(["reroll", "drop"]) }),
   z.object({ type: z.literal("validate") }),
   z.object({ type: z.literal("abandon") }),
 ]);

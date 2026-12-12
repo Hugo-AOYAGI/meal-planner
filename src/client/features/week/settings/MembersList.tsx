@@ -128,6 +128,16 @@ export function MembersList({ settings }: { settings: Settings }) {
         />
         <span className="micro-label">min</span>
       </div>
+      <div className="flex items-center gap-2">
+        <span className="micro-label">Entrées tirées</span>
+        <ServingsStepper
+          value={settings.startersPerWeek}
+          min={0}
+          max={7}
+          onChange={(n) => update.mutate({ startersPerWeek: n })}
+        />
+        <span className="micro-label">par semaine</span>
+      </div>
     </div>
   );
 }

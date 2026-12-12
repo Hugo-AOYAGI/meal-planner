@@ -25,7 +25,7 @@ export function viewFor(game: Game, player: string): GameView {
     fresh: game.fresh,
     placement: game.slots.flatMap(({ date, moment }) => {
       const card = byId.get(game.placement[slotKey({ date, moment })] ?? "");
-      return card ? [{ date, moment, card }] : [];
+      return card ? [{ date, moment, card, starter: game.starters[card.id] ?? null }] : [];
     }),
     exhausted: game.exhausted,
   };
