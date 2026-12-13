@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { recipeNutrition, type NutritionLine } from "@shared/calc/nutrition";
 import { scale, scaleStep } from "@shared/calc/scale";
-import { aggregateShopping, boughtKey, type ShoppingSourceLine } from "@server/services/calc/shopping";
+import { aggregateShopping, boughtKey, type ShoppingSourceLine } from "@shared/calc/shopping";
 import { createBalance } from "@server/services/calc/balance";
 import { drawMeals, weight, type DrawCandidate } from "@server/services/calc/draw";
 
@@ -68,6 +68,7 @@ describe("recipeNutrition", () => {
 });
 
 const src = (o: Partial<ShoppingSourceLine>): ShoppingSourceLine => ({
+  entryId: 1,
   ingredientId: 1,
   ingredientName: "Oignons",
   aisle: "fruits_legumes",

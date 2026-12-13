@@ -5,11 +5,11 @@ import { daysFrom, today } from "@shared/dates";
 import type { ShoppingCheckInput, ShoppingExcludeInput, ShoppingExtra, ShoppingExtraInput, ShoppingExtraUpdate, ShoppingList } from "@shared/schemas";
 import { db } from "../../db";
 import { ingredient, meal, planEntry, planSlot, shoppingBought, shoppingExtra } from "../../db/schema";
-import { aggregateShopping, boughtKey, type ShoppingSourceLine } from "../calc/shopping";
+import { boughtKey, listAisles, type ShoppingSourceLine } from "@shared/calc/shopping";
 import { notFound } from "../support/errors";
 import { getRecipes } from "../catalog/recipes";
 
-/** The planned meals of `days` days from today, and the recipe lines of those counted in the list. */
+/** The planned meals of `days` days from today, the recipe lines of all of them (`sources`) and of those counted in the list (`lines`). */
 function planned(days: number) {
   const dates = daysFrom(today(), days);
   const entries = db
@@ -22,10 +22,10 @@ function planned(days: number) {
     .all();
   const recipes = new Map(getRecipes([...new Set(entries.flatMap((e) => (e.recipeId ? [e.recipeId] : [])))]).map((r) => [r.id, r]));
 
-  const lines: ShoppingSourceLine[] = entries.flatMap((e) => {
-    if (e.excluded) return [];
+  const sources: ShoppingSourceLine[] = entries.flatMap((e) => {
     const r = e.recipeId ? recipes.get(e.recipeId) : undefined;
     return (r?.lines ?? []).map((l) => ({
+      entryId: e.entryId,
       ingredientId: l.ingredient.id,
       ingredientName: l.ingredient.name,
       aisle: l.ingredient.aisle,
@@ -40,28 +40,25 @@ function planned(days: number) {
       moment: e.moment,
     }));
   });
-  return { dates, entries, recipes, lines };
+  const counted = new Set(entries.filter((e) => !e.excluded).map((e) => e.entryId));
+  return { dates, entries, recipes, sources, lines: sources.filter((l) => counted.has(l.entryId)) };
 }
 
 /** What to buy for the meals planned over `days` days starting today, plus the lines added by hand. */
 export function getShoppingList(days: number): ShoppingList {
-  const { dates, entries, recipes, lines } = planned(days);
-  const bought = new Set(db.select().from(shoppingBought).all().map(boughtKey));
-  return {
-    from: dates[0]!,
-    to: dates.at(-1)!,
-    aisles: aggregateShopping(lines, bought),
-    extras: listShoppingExtras(),
-    meals: entries.map((e) => ({
-      entryId: e.entryId,
-      mealId: e.mealId,
-      name: e.mealName,
-      date: e.date,
-      moment: e.moment,
-      excluded: e.excluded,
-      empty: !(e.recipeId && recipes.get(e.recipeId)?.lines.length),
-    })),
-  };
+  const { dates, entries, recipes, sources } = planned(days);
+  const keys = new Set(sources.map(boughtKey));
+  const bought = db.select().from(shoppingBought).all().map(boughtKey).filter((k) => keys.has(k));
+  const meals = entries.map((e) => ({
+    entryId: e.entryId,
+    mealId: e.mealId,
+    name: e.mealName,
+    date: e.date,
+    moment: e.moment,
+    excluded: e.excluded,
+    empty: !(e.recipeId && recipes.get(e.recipeId)?.lines.length),
+  }));
+  return { from: dates[0]!, to: dates.at(-1)!, aisles: listAisles({ sources, meals, bought }), extras: listShoppingExtras(), meals, sources, bought };
 }
 
 /**

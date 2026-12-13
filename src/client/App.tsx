@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ChatPanel } from "@/features/chat/ChatPanel";
 import { MealsPage } from "@/features/meals/MealsPage";
 import { ShoppingPage } from "@/features/shopping/ShoppingPage";
+import { useShoppingKept } from "@/features/shopping/use-shopping";
 import { PlanningPage } from "@/features/week/PlanningPage";
 import { Button } from "@/components/ui/actions/button";
 import { goToTab, useHash } from "@/lib/formatting/hash";
@@ -77,6 +78,7 @@ function AssistantButton({ onClick }: { onClick: () => void }) {
 
 export function App() {
   useLiveUpdates();
+  useShoppingKept();
   const [tab, setTab] = useTab();
   const [chatOpen, setChatOpen] = useState(false);
   const mobile = useIsMobile();

@@ -166,6 +166,25 @@ export const shoppingMealSchema = z.object({
 });
 export type ShoppingMeal = z.infer<typeof shoppingMealSchema>;
 
+/** One recipe line of a planned entry (counted or not), so the list can be recomputed on the device while offline. */
+export const shoppingSourceSchema = z.object({
+  entryId: idSchema,
+  ingredientId: idSchema,
+  ingredientName: z.string(),
+  aisle: aisleSchema,
+  quantity: z.number().nullable(),
+  unit: z.string(),
+  grams: z.number().nullable(),
+  baseServings: z.number(),
+  slotServings: z.number(),
+  mealId: idSchema,
+  mealName: z.string(),
+  /** slot the meal is planned in */
+  date: dateSchema,
+  moment: momentSchema,
+});
+export type ShoppingSource = z.infer<typeof shoppingSourceSchema>;
+
 export const shoppingListSchema = z.object({
   /** the period covered: today and the last day, both included */
   from: dateSchema,
@@ -176,6 +195,10 @@ export const shoppingListSchema = z.object({
   extras: z.array(shoppingExtraSchema),
   /** every meal planned in the period, in date order, whether counted or not */
   meals: z.array(shoppingMealSchema),
+  /** the recipe lines of every meal in `meals`, excluded ones included */
+  sources: z.array(shoppingSourceSchema),
+  /** the ticks (`boughtKey`) that concern those lines */
+  bought: z.array(z.string()),
 });
 export type ShoppingList = z.infer<typeof shoppingListSchema>;
 

@@ -1,5 +1,6 @@
-import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { listAisles, tickIngredient } from "@shared/calc/shopping";
 import type { ShoppingList } from "@shared/schemas";
 import { api, unwrap } from "@/lib/api/api";
 import { keys, queryClient } from "@/lib/api/query";
@@ -45,15 +46,27 @@ export const useShoppingPending = () => useIsMutating({ mutationKey: MUTATION_KE
  */
 export function useShoppingList(days: number) {
   const pending = useShoppingPending();
-  return useQuery({
-    queryKey: keys.shopping.days(days),
-    queryFn: () => unwrap(api.shopping.$get({ query: { days: String(days) } })),
-    staleTime: 0,
-    gcTime: Infinity, // kept, and saved on the device, even while another tab is shown
-    networkMode: "always",
-    meta: { silent: true },
-    refetchInterval: pending ? false : 5_000,
-  });
+  return useQuery({ ...listQuery(days), refetchInterval: pending ? false : 5_000 });
+}
+
+const listQuery = (days: number) => ({
+  queryKey: keys.shopping.days(days),
+  queryFn: () => unwrap(api.shopping.$get({ query: { days: String(days) } })),
+  staleTime: 0,
+  gcTime: Infinity, // kept, and saved on the device, even while another tab is shown
+  networkMode: "always" as const,
+  meta: { silent: true },
+});
+
+/**
+ * Keeps the list of every period loaded, whatever tab is shown: a meal planned (here, on another device or by the
+ * assistant) is in the list saved on the device at once, so it can be put in the list and ticked without signal later.
+ * Refreshed with the other data (writes, live updates, the page coming back), not polled; not while writes wait.
+ * Mount once, at the app root.
+ */
+export function useShoppingKept() {
+  const pending = useShoppingPending();
+  useQueries({ queries: PERIODS.map((days) => ({ ...listQuery(days), enabled: !pending })) });
 }
 
 /** One write to the list. Plain data, so a write still waiting for the network survives a reload (see `persistOffline`). */
@@ -81,16 +94,28 @@ function send(w: ShoppingWrite): Promise<Partial<ShoppingList>> {
   }
 }
 
-/** What the list looks like once the write is through, shown at once (also offline). */
+/**
+ * What the list looks like once the write is through, shown at once (also offline): a tick or a meal put in or left out
+ * recomputes the aisles from the recipe lines kept with the list, as the server would.
+ */
 function optimistic(list: ShoppingList, w: ShoppingWrite): ShoppingList {
+  // a list saved on the device before it carried its recipe lines: only flip what was touched
+  const recomputable = Array.isArray(list.sources) && Array.isArray(list.bought);
   switch (w.type) {
-    case "check":
+    case "check": {
+      if (recomputable) {
+        const bought = tickIngredient(list, w.ingredientId, w.checked);
+        return { ...list, bought, aisles: listAisles({ ...list, bought }) };
+      }
       return {
         ...list,
         aisles: list.aisles.map((a) => ({ ...a, items: a.items.map((i) => (i.ingredientId === w.ingredientId ? { ...i, checked: w.checked } : i)) })),
       };
-    case "exclude":
-      return { ...list, meals: list.meals.map((m) => (m.entryId === w.entryId ? { ...m, excluded: w.excluded } : m)) };
+    }
+    case "exclude": {
+      const meals = list.meals.map((m) => (m.entryId === w.entryId ? { ...m, excluded: w.excluded } : m));
+      return { ...list, meals, ...(recomputable && { aisles: listAisles({ ...list, meals }) }) };
+    }
     case "add": // unsorted until the server files it in its aisle; a negative id until it is saved
       return { ...list, extras: [...list.extras, { id: -Date.now(), label: w.label, checked: false, aisle: null }] };
     case "checkExtra":
