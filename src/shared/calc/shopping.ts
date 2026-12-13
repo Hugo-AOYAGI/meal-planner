@@ -1,24 +1,10 @@
-import type { Aisle, Moment } from "@shared/constants";
+import type { Aisle } from "@shared/constants";
 import { AISLES } from "@shared/constants";
 import { scale } from "@shared/calc/scale";
-import type { ShoppingItem } from "@shared/schemas";
+import type { ShoppingItem, ShoppingList, ShoppingSource } from "@shared/schemas";
 
 /** One recipe line of a planned entry, with the slot's date and servings. */
-export interface ShoppingSourceLine {
-  ingredientId: number;
-  ingredientName: string;
-  aisle: Aisle;
-  quantity: number | null;
-  unit: string;
-  grams: number | null;
-  baseServings: number;
-  slotServings: number;
-  mealId: number;
-  mealName: string;
-  /** slot the meal is planned in */
-  date: string;
-  moment: Moment;
-}
+export type ShoppingSourceLine = ShoppingSource;
 
 /** What a tick covers: this ingredient for this planned meal. */
 export const boughtKey = (l: { ingredientId: number; date: string; moment: string; mealId: number }) =>
@@ -74,4 +60,21 @@ export function aggregateShopping(
     const inAisle = items.filter((i) => i.aisle === aisle).sort((a, b) => a.name.localeCompare(b.name, "fr"));
     return inAisle.length ? [{ aisle, items: inAisle }] : [];
   });
+}
+
+/** The aisles of a list from its lines, the meals counted in it and the ticks: the server's answer, or the list recomputed offline. */
+export function listAisles({ sources, meals, bought }: Pick<ShoppingList, "sources" | "meals" | "bought">): ShoppingList["aisles"] {
+  const counted = new Set(meals.filter((m) => !m.excluded).map((m) => m.entryId));
+  return aggregateShopping(
+    sources.filter((l) => counted.has(l.entryId)),
+    new Set(bought),
+  );
+}
+
+/** The ticks once `ingredientId` is ticked (bought for the meals counted now) or unticked (forgotten for every meal), as the server does. */
+export function tickIngredient(list: Pick<ShoppingList, "sources" | "meals" | "bought">, ingredientId: number, checked: boolean): string[] {
+  if (!checked) return list.bought.filter((k) => !k.startsWith(`${ingredientId}/`));
+  const counted = new Set(list.meals.filter((m) => !m.excluded).map((m) => m.entryId));
+  const keys = list.sources.filter((l) => l.ingredientId === ingredientId && counted.has(l.entryId)).map(boughtKey);
+  return [...new Set([...list.bought, ...keys])];
 }

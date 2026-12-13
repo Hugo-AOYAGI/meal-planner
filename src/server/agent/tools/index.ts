@@ -179,7 +179,10 @@ export const appTools = [
     "get_shopping_list",
     "La liste de courses des prochains jours, à partir d'aujourd'hui : ingrédients par rayon (quantités restant à acheter, repas d'origine, coché ou non), ajouts manuels, et `meals`, tous les repas planifiés de la période (entryId, date, moment, excluded = laissé hors liste, empty = sans recette donc sans effet sur la liste).",
     z.object({ days: DAYS }),
-    ({ days }) => getShoppingList(days),
+    ({ days }) => {
+      const { sources: _sources, bought: _bought, ...list } = getShoppingList(days); // device-only, for the list offline
+      return list;
+    },
   ),
   define("add_shopping_item", "Ajoute un article libre à la liste de courses (ex. « Café ») dans son rayon (aisle) ; il y reste jusqu'à ce qu'on le retire.", shoppingExtraInputSchema.required({ aisle: true }), addShoppingExtra),
   define(
