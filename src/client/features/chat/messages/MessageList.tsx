@@ -93,7 +93,7 @@ function ChatMessage({ message, live, onReference }: { message: UIMessage; live:
             g.type === "text" &&
             g.text && (
               <Bubble key={i} variant={mine ? "muted" : "ghost"}>
-                <BubbleContent className={mine ? "rounded-lg bg-sun! px-3.5 py-2 text-[15px] font-medium text-foreground" : "text-[15px]"}>
+                <BubbleContent className={mine ? "rounded-lg bg-sun! px-3.5 py-2 text-[15px] font-medium text-foreground selection:bg-foreground selection:text-background" : "text-[15px]"}>
                   {mine ? <span className="whitespace-pre-wrap">{g.text}</span> : <Markdown onReference={onReference}>{g.text}</Markdown>}
                 </BubbleContent>
               </Bubble>
