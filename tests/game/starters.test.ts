@@ -19,10 +19,10 @@ function seedMeal(name: string, kind: "plat" | "entree", status: "regular" | "id
     mealId: meal.id,
     name,
     servings: 1,
-    durationMin: 10,
+    prepMin: 10, cookMin: null, restMin: null,
     steps: [],
     sourceUrl: null,
-    lines: [{ ingredientId: food.id, quantity: 100, unit: "g", grams: 100, gramsEstimated: false, note: null }],
+    lines: [{ ingredientId: food.id, quantity: 100, unit: "g", grams: 100, gramsEstimated: false, note: null, section: null }],
   });
   return meal;
 }

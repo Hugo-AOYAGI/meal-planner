@@ -13,7 +13,7 @@ let n = 0;
 function cooked(name: string) {
   const lentils = createIngredient({ name: `Lentilles frigo ${++n}`, aisle: "epicerie", kcal: 300, protein: 20, carbs: 50, fat: 1, fibre: 10, ciqualCode: null, source: "manual" });
   const m = createMeal({ name, kind: "plat", status: "regular", notes: null });
-  createRecipe({ mealId: m.id, name, servings: 2, durationMin: 30, steps: [], sourceUrl: null, lines: [{ ingredientId: lentils.id, quantity: 100, unit: "g", grams: 100, gramsEstimated: false, note: null }] });
+  createRecipe({ mealId: m.id, name, servings: 2, prepMin: 30, cookMin: null, restMin: null, steps: [], sourceUrl: null, lines: [{ ingredientId: lentils.id, quantity: 100, unit: "g", grams: 100, gramsEstimated: false, note: null, section: null }] });
   return { meal: m, lentils };
 }
 const inFridge = (name: string) => listFridge().find((l) => l.name === name);

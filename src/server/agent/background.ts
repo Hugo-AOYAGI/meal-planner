@@ -30,7 +30,7 @@ export function pendingJobs(): { name: string; prompt: string }[] {
     const list = missing.map((r) => `- recette ${r.id} « ${r.name} » : ${r.steps.join(" / ") || "(pas d'étapes)"}`).join("\n");
     jobs.push({
       name: "durations",
-      prompt: `Tâche de fond, sans utilisateur. Estime la durée totale (préparation + cuisson, en minutes) de chacune de ces recettes à partir de leurs étapes, puis enregistre-la avec update_recipe (champ durationMin uniquement, ne modifie rien d'autre). Si une recette n'a pas d'étapes, déduis la durée de son nom. Ne réponds rien d'autre qu'un court bilan.\n\n${list}`,
+      prompt: `Tâche de fond, sans utilisateur. Estime les temps (en minutes) de chacune de ces recettes à partir de leurs étapes, puis enregistre-les avec update_recipe : prepMin (travail), cookMin (cuisson), restMin (repos, frigo, congélation ; null s'il n'y en a pas), et rien d'autre. Si une recette n'a pas d'étapes, déduis les temps de son nom. Ne réponds rien d'autre qu'un court bilan.\n\n${list}`,
     });
   }
   const ideas = listMeals({ status: "idea", kind: "plat" }).length;
@@ -41,7 +41,7 @@ export function pendingJobs(): { name: string; prompt: string }[] {
 - vérifie avec list_meals (et list_meals status "idea") qu'aucun repas proche n'existe ;
 - choisis un plat complet (kind "plat"), de saison, réaliste un soir de semaine, varié par rapport à la bibliothèque, et qui respecte les préférences du foyer ;
 - trouve une recette fiable sur le web ou adapte-en une ;
-- crée le repas avec create_meal et status "idea" (jamais "regular" ni "to_try"), puis sa recette complète avec create_recipe (ingrédients existants réutilisés, grammes renseignés, durationMin renseigné, sourceUrl si elle vient du web).
+- crée le repas avec create_meal et status "idea" (jamais "regular" ni "to_try"), puis sa recette complète avec create_recipe (ingrédients existants réutilisés, grammes renseignés, prepMin, cookMin et restMin renseignés, sourceUrl si elle vient du web).
 Ne réponds rien d'autre qu'un court bilan.`,
     });
   }
@@ -52,7 +52,7 @@ Ne réponds rien d'autre qu'un court bilan.`,
       prompt: `Tâche de fond, sans utilisateur. Prépare ${STARTER_IDEAS_STOCK - starterIdeas} idée(s) d'entrée que le foyer n'a jamais faite(s) ; le tirage les ajoute de lui-même devant certains plats. Pour chacune :
 - vérifie avec list_meals (kind "entree", et status "idea") qu'aucune entrée proche n'existe ;
 - choisis une entrée (kind "entree") de saison, légère, de préférence à base de légumes, qui respecte les préférences du foyer ; au moins une sur deux est très simple, presque sans cuisine (radis-beurre, melon, carottes râpées, concombre à la crème) ;
-- crée le repas avec create_meal et status "idea" (jamais "regular" ni "to_try"), puis sa recette avec create_recipe : même une entrée très simple a une recette (1 à 3 ingrédients existants réutilisés, grammes renseignés) pour arriver dans la liste de courses, et durationMin est toujours renseigné.
+- crée le repas avec create_meal et status "idea" (jamais "regular" ni "to_try"), puis sa recette avec create_recipe : même une entrée très simple a une recette (1 à 3 ingrédients existants réutilisés, grammes renseignés) pour arriver dans la liste de courses, et ses temps (prepMin, cookMin, restMin) sont toujours renseignés.
 Ne réponds rien d'autre qu'un court bilan.`,
     });
   }

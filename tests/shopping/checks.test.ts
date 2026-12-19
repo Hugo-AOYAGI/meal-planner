@@ -14,7 +14,7 @@ test("a tick covers the meals counted then: a meal put in the list afterwards co
   const ble = createIngredient({ name: "Boulgour coche", aisle: "epicerie", kcal: 350, protein: 12, carbs: 70, fat: 1, fibre: 8, ciqualCode: null, source: "manual" });
   const withBle = (name: string, grams: number) => {
     const m = createMeal({ name, kind: "plat", status: "regular", notes: null });
-    createRecipe({ mealId: m.id, name, servings: 2, durationMin: 20, steps: [], sourceUrl: null, lines: [{ ingredientId: ble.id, quantity: grams, unit: "g", grams, gramsEstimated: false, note: null }] });
+    createRecipe({ mealId: m.id, name, servings: 2, prepMin: 20, cookMin: null, restMin: null, steps: [], sourceUrl: null, lines: [{ ingredientId: ble.id, quantity: grams, unit: "g", grams, gramsEstimated: false, note: null, section: null }] });
     return m;
   };
   const taboule = withBle("Taboulé coche", 100);

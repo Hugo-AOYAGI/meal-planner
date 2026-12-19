@@ -16,6 +16,8 @@ export const recipeLineInputSchema = z.object({
   grams: z.number().nonnegative().nullable().default(null),
   gramsEstimated: z.boolean().default(false),
   note: z.string().trim().max(200).nullable().default(null),
+  /** the element of the recipe it goes in ("Caramel"); an ingredient used in two elements has a line in each */
+  section: z.string().trim().max(60).nullable().default(null),
 });
 export type RecipeLineInput = z.infer<typeof recipeLineInputSchema>;
 
@@ -28,14 +30,21 @@ export const recipeLineSchema = z.object({
   grams: z.number().nullable(),
   gramsEstimated: z.boolean(),
   note: z.string().nullable(),
+  section: z.string().nullable(),
 });
 export type RecipeLine = z.infer<typeof recipeLineSchema>;
+
+const minutesSchema = z.number().int().nonnegative().nullable().default(null);
 
 export const recipeInputSchema = z.object({
   mealId: idSchema,
   name: z.string().trim().min(1).max(120),
   servings: z.number().int().positive().max(50).default(4),
-  durationMin: z.number().int().nonnegative().nullable().default(null),
+  /** minutes of work, of cooking, and of rest (resting, chilling, freezing); the total is computed from them */
+  prepMin: minutesSchema,
+  cookMin: minutesSchema,
+  restMin: minutesSchema,
+  /** one action each; a step "# Caramel" is the title of the steps after it */
   steps: z.array(z.string().trim().min(1)).default([]),
   sourceUrl: z.string().url().nullable().default(null),
   lines: z.array(recipeLineInputSchema).default([]),
@@ -54,6 +63,10 @@ export const recipeSchema = z.object({
   servings: z.number().int(),
   /** how many people to show it for, as last picked on its page; null = never picked. Independent of the plan */
   shownServings: z.number().int().nullable(),
+  prepMin: z.number().int().nullable(),
+  cookMin: z.number().int().nullable(),
+  restMin: z.number().int().nullable(),
+  /** minutes from start to table, rest included */
   durationMin: z.number().int().nullable(),
   steps: z.array(z.string()),
   sourceUrl: z.string().nullable(),

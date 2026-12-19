@@ -13,7 +13,7 @@ import { updateSettings } from "@server/services/support/settings";
 const seeded = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
 for (let i = 1; i <= 20; i++) {
   const meal = createMeal({ name: `Plat ${i}`, kind: "plat", status: "regular", notes: null });
-  createRecipe({ mealId: meal.id, name: "R", servings: 2, durationMin: i * 5, steps: [], sourceUrl: null, lines: [] });
+  createRecipe({ mealId: meal.id, name: "R", servings: 2, prepMin: i * 5, cookMin: null, restMin: null, steps: [], sourceUrl: null, lines: [] });
 }
 let offset = 300;
 const start = (days: number, player = "a") =>

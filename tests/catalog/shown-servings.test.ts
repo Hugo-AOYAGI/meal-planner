@@ -7,7 +7,7 @@ import { getDays, setSlot } from "@server/services/planning/plan";
 test("a recipe remembers how many people it is shown for, apart from its base servings and the plan", () => {
   const date = addDays(today(), 60); // a day no other test plans
   const meal = createMeal({ name: "Bûche", kind: "dessert", status: "regular", notes: null });
-  const input = { mealId: meal.id, servings: 6, durationMin: null, steps: [], sourceUrl: null, lines: [] };
+  const input = { mealId: meal.id, servings: 6, prepMin: null, cookMin: null, restMin: null, steps: [], sourceUrl: null, lines: [] };
   const recipe = createRecipe({ ...input, name: "Bûche" });
   const other = createRecipe({ ...input, name: "Bûche glacée" });
   expect(recipe.shownServings).toBeNull();

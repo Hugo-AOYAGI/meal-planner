@@ -22,7 +22,7 @@ const check = (list: ShoppingList, ingredientId: number, checked: boolean) => {
 test("offline, a meal put in the list and a tick give the list the server gives", () => {
   const lentille = createIngredient({ name: "Lentille horsligne", aisle: "epicerie", kcal: 350, protein: 25, carbs: 50, fat: 1, fibre: 10, ciqualCode: null, source: "manual" });
   const meal = createMeal({ name: "Dahl horsligne", kind: "plat", status: "regular", notes: null });
-  createRecipe({ mealId: meal.id, name: "Dahl", servings: 2, durationMin: 30, steps: [], sourceUrl: null, lines: [{ ingredientId: lentille.id, quantity: 150, unit: "g", grams: 150, gramsEstimated: false, note: null }] });
+  createRecipe({ mealId: meal.id, name: "Dahl", servings: 2, prepMin: 30, cookMin: null, restMin: null, steps: [], sourceUrl: null, lines: [{ ingredientId: lentille.id, quantity: 150, unit: "g", grams: 150, gramsEstimated: false, note: null, section: null }] });
   setSlot({ date: addDays(today(), 2), moment: "soir", servings: 4, entries: [{ mealId: meal.id }] });
 
   const ours = (l: ShoppingList) => l.aisles.flatMap((a) => a.items).find((i) => i.ingredientId === lentille.id);

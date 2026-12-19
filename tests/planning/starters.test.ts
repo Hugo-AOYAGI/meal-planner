@@ -71,10 +71,10 @@ function mealWith(name: string, kind: "plat" | "entree", fibre: number, kcal: nu
     mealId: meal.id,
     name,
     servings: 1,
-    durationMin,
+    prepMin: durationMin, cookMin: null, restMin: null,
     steps: [],
     sourceUrl: null,
-    lines: [{ ingredientId: food.id, quantity: 100, unit: "g", grams: 100, gramsEstimated: false, note: null }],
+    lines: [{ ingredientId: food.id, quantity: 100, unit: "g", grams: 100, gramsEstimated: false, note: null, section: null }],
   });
   return meal;
 }
