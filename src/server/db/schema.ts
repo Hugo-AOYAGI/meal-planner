@@ -58,6 +58,8 @@ export const recipe = sqliteTable(
     mealId: integer("meal_id").notNull().references(() => meal.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     servings: integer("servings").notNull().default(4),
+    /** how many people it was last shown for, picked on its page (null: never picked); the plan and shopping ignore it */
+    shownServings: integer("shown_servings"),
     durationMin: integer("duration_min"),
     steps: text("steps", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
     sourceUrl: text("source_url"),

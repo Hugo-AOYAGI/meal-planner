@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { MealListQuery, MoveSlotInput, PreferenceInput, SetSlotInput, SettingsUpdate, Slot } from "@shared/schemas";
+import type { MealDetail, MealListQuery, MoveSlotInput, PreferenceInput, SetSlotInput, SettingsUpdate, Slot } from "@shared/schemas";
 import { api, unwrap } from "@/lib/api/api";
 import { invalidate, keys } from "@/lib/api/query";
 
@@ -17,6 +17,29 @@ export const useMeal = (id: number, { silent = false } = {}) =>
     queryFn: () => unwrap(api.meals[":id"].$get({ param: { id: String(id) } })),
     ...(silent && { meta: { silent }, retry: false }),
   });
+
+/** Remembers how many people a recipe of the meal is shown for. Shown at once; quick taps are sent in order. */
+export function useSetShownServings(mealId: number) {
+  const qc = useQueryClient();
+  const queryKey = keys.meals.detail(mealId);
+  const mutationKey = ["shown-servings", mealId];
+  return useMutation({
+    mutationKey,
+    scope: { id: mutationKey.join("-") },
+    mutationFn: ({ recipeId, servings }: { recipeId: number; servings: number }) =>
+      unwrap(api.recipes[":id"]["shown-servings"].$put({ param: { id: String(recipeId) }, json: { servings } })),
+    onMutate: async ({ recipeId, servings }) => {
+      qc.setQueryData<MealDetail>(
+        queryKey,
+        (meal) => meal && { ...meal, recipes: meal.recipes.map((r) => (r.id === recipeId ? { ...r, shownServings: servings } : r)) },
+      );
+      // a load already on its way would bring the old number back
+      await qc.cancelQueries({ queryKey }, { revert: false });
+    },
+    // only after the last tap: an earlier refresh would step back
+    onSettled: () => (qc.isMutating({ mutationKey }) === 1 ? qc.invalidateQueries({ queryKey }) : undefined),
+  });
+}
 
 /** `days` consecutive days of the plan from `from`. */
 export const usePlanDays = (from: string, days: number) =>

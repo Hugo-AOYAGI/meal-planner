@@ -16,15 +16,20 @@ const host = (url: string) => {
   }
 };
 
-/** A recipe with its quantities scaled to a number of people: `people` at first, then whatever the stepper says. */
-export function RecipeView({ recipe, people }: { recipe: Recipe; people: number }) {
-  const [servings, setServings] = useState(people);
+interface RecipeViewProps {
+  recipe: Recipe;
+  servings: number;
+  onServingsChange: (servings: number) => void;
+}
+
+/** A recipe with its quantities scaled to `servings` people. */
+export function RecipeView({ recipe, servings, onServingsChange }: RecipeViewProps) {
   const [ingredient, setIngredient] = useState<Ingredient | null>(null);
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2.5">
-        <ServingsStepper value={servings} onChange={setServings} />
+        <ServingsStepper value={servings} onChange={onServingsChange} />
         <span className="text-sm font-bold">personnes</span>
         <span className="flex-1" />
         {recipe.durationMin !== null && (
