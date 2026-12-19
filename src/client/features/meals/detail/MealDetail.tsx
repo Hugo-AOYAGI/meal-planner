@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/actions/button";
 import { Skeleton } from "@/components/ui/feedback/skeleton";
 import { api, unwrap } from "@/lib/api/api";
 import { invalidate } from "@/lib/api/query";
-import { useMeal, useSettings } from "@/lib/api/queries";
+import { useMeal, useSetShownServings, useSettings } from "@/lib/api/queries";
 import { MealEditForm } from "@/features/meals/editor/MealEditForm";
 import { PlanPicker } from "@/features/meals/panels/PlanPicker";
 import { RecipeView } from "@/features/meals/detail/RecipeView";
@@ -19,7 +19,7 @@ interface MealDetailProps {
   id: number;
   /** the recipe to show first (defaults to the meal's first) */
   recipeId?: number | null;
-  /** how many people the quantities are for at first (defaults to the household size) */
+  /** how many people the quantities are for until a number is picked for the recipe (defaults to the household size) */
   servings?: number;
   onClose: () => void;
 }
@@ -40,6 +40,8 @@ export function MealDetail({ id, recipeId: initialRecipeId = null, servings, onC
     onSuccess: () => invalidate.meals(qc),
   });
 
+  const setShownServings = useSetShownServings(id);
+
   const setDefault = useMutation({
     mutationFn: (recipeId: number) => unwrap(api.recipes[":id"].default.$post({ param: { id: String(recipeId) } })),
     onSuccess: () => invalidate.meals(qc),
@@ -48,7 +50,7 @@ export function MealDetail({ id, recipeId: initialRecipeId = null, servings, onC
   if (!meal) return <Skeleton className="m-4 h-40" />;
   const reference = parseReferenceHref(meal.notes);
   const recipe = meal.recipes.find((r) => r.id === recipeId) ?? meal.recipes[0] ?? null;
-  const people = servings ?? householdSize ?? recipe?.servings ?? 4;
+  const people = recipe?.shownServings ?? servings ?? householdSize ?? recipe?.servings ?? 4;
   const cooked = meal.timesCooked === 0 ? "jamais cuisiné" : `cuisiné ${meal.timesCooked} fois`;
 
   const header = (
@@ -162,7 +164,12 @@ export function MealDetail({ id, recipeId: initialRecipeId = null, servings, onC
                   Utiliser par défaut
                 </Button>
               ))}
-            <RecipeView key={`${recipe.id}-${people}`} recipe={recipe} people={people} />
+            <RecipeView
+              key={recipe.id}
+              recipe={recipe}
+              servings={people}
+              onServingsChange={(n) => setShownServings.mutate({ recipeId: recipe.id, servings: n })}
+            />
           </>
         ) : (
           <Button variant="outline" size="sm" className="self-start" onClick={() => setMode("new-recipe")}>

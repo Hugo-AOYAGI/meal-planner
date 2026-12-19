@@ -52,6 +52,8 @@ export const recipeSchema = z.object({
   name: z.string(),
   /** servings the quantities refer to: the recipe base servings, or the requested ones when fetched with ?servings=N */
   servings: z.number().int(),
+  /** how many people to show it for, as last picked on its page; null = never picked. Independent of the plan */
+  shownServings: z.number().int().nullable(),
   durationMin: z.number().int().nullable(),
   steps: z.array(z.string()),
   sourceUrl: z.string().nullable(),
@@ -60,6 +62,8 @@ export const recipeSchema = z.object({
   nutrition: nutritionSchema,
 });
 export type Recipe = z.infer<typeof recipeSchema>;
+
+export const shownServingsSchema = z.object({ servings: z.number().int().positive().max(50) });
 
 export const recipeQuerySchema = z.object({
   /** scale quantities and grams to this number of people (nutrition per person is unaffected) */

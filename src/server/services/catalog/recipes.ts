@@ -46,6 +46,7 @@ function loadRecipes(rows: (typeof recipe.$inferSelect)[], servings?: number): R
       mealId: r.mealId,
       name: r.name,
       servings: target,
+      shownServings: r.shownServings,
       durationMin: r.durationMin,
       steps: r.steps,
       sourceUrl: r.sourceUrl,
@@ -126,6 +127,13 @@ export function updateRecipe(id: number, patch: RecipeUpdate): Recipe {
       insertLines(tx, id, lines);
     }
   });
+  return getRecipe(id);
+}
+
+/** Remembers how many people the recipe's page shows it for. Planned meals keep their own number. */
+export function setShownServings(id: number, servings: number): Recipe {
+  getRecipe(id);
+  db.update(recipe).set({ shownServings: servings }).where(eq(recipe.id, id)).run();
   return getRecipe(id);
 }
 
