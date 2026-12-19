@@ -1,5 +1,6 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { scale } from "@shared/calc/scale";
+import { totalMinutes } from "@shared/calc/times";
 import { recipeNutrition } from "@shared/calc/nutrition";
 import type { Recipe, RecipeInput, RecipeLine, RecipeLineInput, RecipeUpdate } from "@shared/schemas";
 import { db } from "../../db";
@@ -40,6 +41,7 @@ function loadRecipes(rows: (typeof recipe.$inferSelect)[], servings?: number): R
       grams: scale(l.grams, r.servings, target),
       gramsEstimated: l.gramsEstimated,
       note: l.note,
+      section: l.section,
     }));
     return {
       id: r.id,
@@ -47,6 +49,9 @@ function loadRecipes(rows: (typeof recipe.$inferSelect)[], servings?: number): R
       name: r.name,
       servings: target,
       shownServings: r.shownServings,
+      prepMin: r.prepMin,
+      cookMin: r.cookMin,
+      restMin: r.restMin,
       durationMin: r.durationMin,
       steps: r.steps,
       sourceUrl: r.sourceUrl,
@@ -106,7 +111,7 @@ export function createRecipe(input: RecipeInput): Recipe {
     const position = tx.select({ id: recipe.id }).from(recipe).where(eq(recipe.mealId, input.mealId)).all().length;
     const row = tx
       .insert(recipe)
-      .values({ ...fields, position })
+      .values({ ...fields, durationMin: totalMinutes(fields), position })
       .returning({ id: recipe.id })
       .get();
     insertLines(tx, row.id, lines);
@@ -117,11 +122,20 @@ export function createRecipe(input: RecipeInput): Recipe {
 
 /** Updates fields; when `lines` is given it replaces all lines. */
 export function updateRecipe(id: number, patch: RecipeUpdate): Recipe {
-  getRecipe(id);
+  const current = getRecipe(id);
   const { lines, ...fields } = patch;
+  const times = { prepMin: current.prepMin, cookMin: current.cookMin, restMin: current.restMin };
+  const newTimes = {
+    prepMin: fields.prepMin === undefined ? times.prepMin : fields.prepMin,
+    cookMin: fields.cookMin === undefined ? times.cookMin : fields.cookMin,
+    restMin: fields.restMin === undefined ? times.restMin : fields.restMin,
+  };
+  const timesChanged = newTimes.prepMin !== times.prepMin || newTimes.cookMin !== times.cookMin || newTimes.restMin !== times.restMin;
+  // unchanged times leave the total alone: an older recipe may have only a total
+  const changes = timesChanged ? { ...fields, durationMin: totalMinutes(newTimes) } : fields;
   if (lines) assertIngredientsExist(lines);
   db.transaction((tx) => {
-    if (Object.keys(fields).length) tx.update(recipe).set(fields).where(eq(recipe.id, id)).run();
+    if (Object.keys(changes).length) tx.update(recipe).set(changes).where(eq(recipe.id, id)).run();
     if (lines) {
       tx.delete(recipeIngredient).where(eq(recipeIngredient.recipeId, id)).run();
       insertLines(tx, id, lines);

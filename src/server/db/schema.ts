@@ -60,7 +60,13 @@ export const recipe = sqliteTable(
     servings: integer("servings").notNull().default(4),
     /** how many people it was last shown for, picked on its page (null: never picked); the plan and shopping ignore it */
     shownServings: integer("shown_servings"),
+    /** minutes of work, of cooking and of rest (resting, chilling, freezing) */
+    prepMin: integer("prep_min"),
+    cookMin: integer("cook_min"),
+    restMin: integer("rest_min"),
+    /** their total, kept by the recipe service (a recipe older than the split may have only this) */
     durationMin: integer("duration_min"),
+    /** one action each; a step "# Caramel" is the title of the steps after it */
     steps: text("steps", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
     sourceUrl: text("source_url"),
     position: integer("position").notNull().default(0),
@@ -79,6 +85,8 @@ export const recipeIngredient = sqliteTable(
     grams: real("grams"),
     gramsEstimated: integer("grams_estimated", { mode: "boolean" }).notNull().default(false),
     note: text("note"),
+    /** the element of the recipe it goes in ("Caramel"), null when the recipe has none */
+    section: text("section"),
     position: integer("position").notNull().default(0),
   },
   (t) => [index("recipe_ingredient_recipe").on(t.recipeId)],

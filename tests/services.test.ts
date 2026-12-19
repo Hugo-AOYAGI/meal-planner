@@ -30,10 +30,10 @@ test("meals, recipes, plan, draw and shopping work together", () => {
     mealId: dahl.id,
     name: "Dahl",
     servings: 4,
-    durationMin: 30,
+    prepMin: 30, cookMin: null, restMin: null,
     steps: ["Cuire"],
     sourceUrl: null,
-    lines: [{ ingredientId: riz.id, quantity: 200, unit: "g", grams: 200, gramsEstimated: false, note: null }],
+    lines: [{ ingredientId: riz.id, quantity: 200, unit: "g", grams: 200, gramsEstimated: false, note: null, section: null }],
   });
   expect(recipe.nutrition.perPerson.kcal).toBeCloseTo(175);
   expect(getRecipe(recipe.id, 8).lines[0]!.grams).toBe(400);
@@ -138,7 +138,7 @@ test("locked suggestions stay reserved and applying a stale proposal changes not
 test("the default recipe of a meal is the one planning picks", () => {
   const meal = createMeal({ name: "Deux recettes", kind: "plat", status: "regular", notes: null });
   const recipe = (name: string) =>
-    createRecipe({ mealId: meal.id, name, servings: 4, durationMin: null, steps: [], sourceUrl: null, lines: [] });
+    createRecipe({ mealId: meal.id, name, servings: 4, prepMin: null, cookMin: null, restMin: null, steps: [], sourceUrl: null, lines: [] });
   const [first, second, third] = [recipe("A"), recipe("B"), recipe("C")];
   expect(listRecipes(meal.id).map((r) => r.id)).toEqual([first!.id, second!.id, third!.id]);
   setDefaultRecipe(third!.id);
@@ -160,10 +160,10 @@ test("meals are found by name or ingredient, and can exclude an ingredient", () 
       mealId: createMeal({ name, kind: "plat", status: "regular", notes: null }).id,
       name,
       servings: 2,
-      durationMin: null,
+      prepMin: null, cookMin: null, restMin: null,
       steps: [],
       sourceUrl: null,
-      lines: ids.map((ingredientId) => ({ ingredientId, quantity: 100, unit: "g", grams: 100, gramsEstimated: false, note: null })),
+      lines: ids.map((ingredientId) => ({ ingredientId, quantity: 100, unit: "g", grams: 100, gramsEstimated: false, note: null, section: null })),
     });
   recipeOf("Rôti du dimanche", [poulet.id]);
   recipeOf("Poulet satay", [poulet.id, cacahuete.id]);
@@ -194,10 +194,10 @@ test("an ingredient is deleted unless a recipe still uses it", () => {
     mealId: meal.id,
     name: "Bouillon",
     servings: 2,
-    durationMin: 10,
+    prepMin: 10, cookMin: null, restMin: null,
     steps: [],
     sourceUrl: null,
-    lines: [{ ingredientId: sel.id, quantity: 5, unit: "g", grams: 5, gramsEstimated: false, note: null }],
+    lines: [{ ingredientId: sel.id, quantity: 5, unit: "g", grams: 5, gramsEstimated: false, note: null, section: null }],
   });
   expect(() => deleteIngredient(sel.id)).toThrow(/Bouillon/);
   expect(getIngredient(sel.id).name).toBe("Sel gris");

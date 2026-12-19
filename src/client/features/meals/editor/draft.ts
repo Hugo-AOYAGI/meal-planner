@@ -10,22 +10,26 @@ export interface LineDraft {
   grams: string;
   gramsEstimated: boolean;
   note: string | null;
+  /** "" = no element */
+  section: string;
 }
 
 export interface RecipeDraft {
   id?: number;
   name: string;
   servings: string;
-  duration: string;
+  prep: string;
+  cook: string;
+  rest: string;
   sourceUrl: string;
-  /** one step per line */
+  /** one step per line; "# Caramel" is a title */
   steps: string;
   lines: LineDraft[];
 }
 
 let lineCount = 0;
 
-export const blankLine = (): LineDraft => ({
+export const blankLine = (section = ""): LineDraft => ({
   key: `line-${lineCount++}`,
   ingredient: null,
   quantity: "",
@@ -33,15 +37,18 @@ export const blankLine = (): LineDraft => ({
   grams: "",
   gramsEstimated: false,
   note: null,
+  section,
 });
 
 export function recipeToDraft(recipe: Recipe | null): RecipeDraft {
-  if (!recipe) return { name: "", servings: "4", duration: "", sourceUrl: "", steps: "", lines: [blankLine()] };
+  if (!recipe) return { name: "", servings: "4", prep: "", cook: "", rest: "", sourceUrl: "", steps: "", lines: [blankLine()] };
   return {
     id: recipe.id,
     name: recipe.name,
     servings: String(recipe.servings),
-    duration: numberText(recipe.durationMin),
+    prep: numberText(recipe.prepMin),
+    cook: numberText(recipe.cookMin),
+    rest: numberText(recipe.restMin),
     sourceUrl: recipe.sourceUrl ?? "",
     steps: recipe.steps.join("\n"),
     lines: recipe.lines.map((l) => ({
@@ -52,16 +59,23 @@ export function recipeToDraft(recipe: Recipe | null): RecipeDraft {
       grams: numberText(l.grams),
       gramsEstimated: l.gramsEstimated,
       note: l.note,
+      section: l.section ?? "",
     })),
   };
 }
 
+const parseMinutes = (text: string): number | null => {
+  const minutes = parseNumber(text);
+  return minutes === null ? null : Math.round(minutes);
+};
+
 export function draftToInput(draft: RecipeDraft): Omit<RecipeInput, "mealId"> {
-  const duration = parseNumber(draft.duration);
   return {
     name: draft.name.trim(),
     servings: Math.round(parseNumber(draft.servings) ?? 4),
-    durationMin: duration === null ? null : Math.round(duration),
+    prepMin: parseMinutes(draft.prep),
+    cookMin: parseMinutes(draft.cook),
+    restMin: parseMinutes(draft.rest),
     sourceUrl: draft.sourceUrl.trim() || null,
     steps: draft.steps.split("\n").map((s) => s.trim()).filter(Boolean),
     lines: draft.lines.flatMap((l) =>
@@ -74,6 +88,7 @@ export function draftToInput(draft: RecipeDraft): Omit<RecipeInput, "mealId"> {
               grams: parseNumber(l.grams),
               gramsEstimated: l.gramsEstimated,
               note: l.note,
+              section: l.section.trim() || null,
             },
           ]
         : [],

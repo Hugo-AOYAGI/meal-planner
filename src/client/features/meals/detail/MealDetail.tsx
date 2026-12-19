@@ -12,7 +12,7 @@ import { invalidate } from "@/lib/api/query";
 import { useMeal, useSetShownServings, useSettings } from "@/lib/api/queries";
 import { MealEditForm } from "@/features/meals/editor/MealEditForm";
 import { PlanPicker } from "@/features/meals/panels/PlanPicker";
-import { RecipeView } from "@/features/meals/detail/RecipeView";
+import { RecipeView } from "@/features/meals/detail/recipe/RecipeView";
 import { ReferenceReader } from "@/features/chat/messages/ReferenceReader";
 
 interface MealDetailProps {

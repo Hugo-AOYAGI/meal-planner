@@ -44,7 +44,10 @@ const compactRecipe = (r: Recipe) => ({
   mealId: r.mealId,
   name: r.name,
   servings: r.servings,
-  durationMin: r.durationMin,
+  prepMin: r.prepMin,
+  cookMin: r.cookMin,
+  restMin: r.restMin,
+  totalMin: r.durationMin,
   steps: r.steps,
   lines: r.lines.map((l) => ({
     ingredientId: l.ingredient.id,
@@ -54,6 +57,7 @@ const compactRecipe = (r: Recipe) => ({
     grams: l.grams,
     gramsEstimated: l.gramsEstimated,
     note: l.note,
+    section: l.section,
   })),
   nutrition: r.nutrition,
 });
