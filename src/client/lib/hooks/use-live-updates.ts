@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { clientId } from "@/lib/api/api";
 import { invalidate, keys } from "@/lib/api/query";
+import { checkForUpdate } from "@/lib/app-update";
 
 const DEBOUNCE_MS = 300;
 const RETRY_MS = 5_000;
@@ -24,6 +25,7 @@ export function onChatEvent(listener: (event: ChatEvent) => void) {
  * A `draw` event (a move in the draw game, from any device) refreshes the game views only.
  * Relays the assistant's turn events to `onChatEvent` listeners.
  * Also refreshes when the page comes back (a sleeping phone missed events) and when the stream reconnects.
+ * At these two moments it also looks for a newer build of the app.
  * Mount once, at the app root.
  */
 export function useLiveUpdates() {
@@ -53,7 +55,10 @@ export function useLiveUpdates() {
         for (const listener of chatListeners) listener(event);
       });
       es.onopen = () => {
-        if (opened) refresh(); // reconnection: events were missed meanwhile
+        if (opened) {
+          refresh(); // reconnection: events were missed meanwhile
+          void checkForUpdate(); // a deployment restarts the server
+        }
         opened = true;
       };
       // EventSource retries a dropped stream by itself, but gives up on an HTTP error (proxy 502 while the server restarts)
@@ -65,6 +70,7 @@ export function useLiveUpdates() {
       if (document.visibilityState !== "visible") return;
       if (source?.readyState === EventSource.CLOSED) connect();
       refresh();
+      void checkForUpdate();
     };
 
     connect();
