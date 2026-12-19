@@ -19,6 +19,13 @@ const app = new Hono();
 app.use("/api/*", emitOnWrite);
 app.route("/api/events", eventsRoute);
 
+// the built script of the page being served: an open page compares it with its own (see src/client/lib/app-update.ts)
+app.get("/api/version", async (c) => {
+  const page = Bun.file(resolve(dist, "index.html"));
+  const html = (await page.exists()) ? await page.text() : "";
+  return c.json({ script: html.match(/<script type="module"[^>]* src="(\/assets\/[^"]+)"/)?.[1] ?? null });
+});
+
 app.route("/api/chat", chatRoute);
 app.route("/api", api);
 app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
